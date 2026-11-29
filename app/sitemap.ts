@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSortedPostsData } from "@/features/blog/posts";
+import { getSortedPostsData } from "@/data/blog/posts";
 import { SITE_URL } from "@/lib/site";
 
 /**

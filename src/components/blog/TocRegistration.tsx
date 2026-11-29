@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import type { TocItem } from "@/features/blog/posts";
+import type { TocItem } from "@/data/blog/posts";
 import { useToc } from "@/context/TocContext";
 
 interface TocRegistrationProps {

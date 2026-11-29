@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Inter } from "next/font/google";
-import { PhotographyGallery } from "@/features/photography/components";
+import { PhotographyGallery } from "@/components/photography";
 import { JsonLd } from "@/components/common";
 import { photographyStructuredData } from "@/lib/structuredData";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSortedPostsData } from "@/features/blog/posts";
+import { getSortedPostsData } from "@/data/blog/posts";
 import TagList from "@/components/blog/TagList";
 import { Inter } from "next/font/google";
 import { Caveat } from "next/font/google";

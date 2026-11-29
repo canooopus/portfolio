@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import type { TocItem } from "@/features/blog/posts";
+import type { TocItem } from "@/data/blog/posts";
 
 // 画面上端からこの位置を越えた見出しを「読んでいるセクション」とみなす
 export const ACTIVE_TOC_OFFSET = 128;

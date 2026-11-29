@@ -2,8 +2,8 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import { Image } from "@/components/common/Image";
-import { photographyItems } from "@/features/photography/photographyItems";
-import type { PhotographyItem } from "@/features/photography/types";
+import { photographyItems } from "@/data/photography/photographyItems";
+import type { PhotographyItem } from "@/data/photography/types";
 import { PhotographyModal } from "./PhotographyModal";
 
 /** カードごとの固定角度。ランダムにするとハイドレーションでズレるため配列で持つ */

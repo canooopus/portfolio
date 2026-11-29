@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Image } from "@/components/common/Image";
 import { motion } from "framer-motion";
-import { galleryItems } from "@/features/portfolio/galleryItems";
-import { GalleryItem } from "@/features/portfolio/types";
+import { galleryItems } from "@/data/portfolio/galleryItems";
+import { GalleryItem } from "@/data/portfolio/types";
 
 interface AlbumPageContentProps {
   item?: GalleryItem;

@@ -27,8 +27,8 @@ Next.js 16 App Router portfolio + Markdown blog (SSG, deployed on Vercel).
 ## Layout
 
 - `app/` — App Router routes (root `app/`, not `src/app/`).
-- `src/features/{blog,portfolio}/` — feature logic, data, components.
-- `src/components/` — shared UI; `src/components/common/Image.tsx` is the project's image component.
+- `src/components/` — all UI, grouped by domain: `common/`, `layout/`, `blog/`, `markdown/`, `portfolio/`, `photography/`. `src/components/common/Image.tsx` is the project's image component.
+- `src/data/{blog,portfolio,photography}/` — feature data and markdown loading logic. UI components live in `src/components/`, not here.
 - `content/blog/<slug>.md` — posts; `content/.cache/ogp-cache.json` — committed OGP cache.
 - `public/images/` — local-only source images (gitignored); `public/images/brand/` is committed. `public/images/optimized/` — generated WebP (gitignored, published to R2).
 - `worker/` — Cloudflare Worker that serves `images/optimized/**` from the R2 bucket.

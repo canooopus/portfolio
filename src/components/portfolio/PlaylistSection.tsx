@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
-import { playlists } from "@/features/portfolio/playlists";
+import { playlists } from "@/data/portfolio/playlists";
 
 interface PlaylistSectionProps {
   caveatClass: string;

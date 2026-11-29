@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BookAlbum } from "./BookAlbum";
 import { ImageModal } from "./ImageModal";
-import { GalleryItem } from "@/features/portfolio/types";
+import { GalleryItem } from "@/data/portfolio/types";
 
 interface GallerySectionProps {
   caveatClass: string;

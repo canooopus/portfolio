@@ -1,4 +1,4 @@
-import { getPhotographyById } from "@/features/photography/photographyItems";
+import { getPhotographyById } from "@/data/photography/photographyItems";
 import type { GalleryItem } from "./types";
 
 /** home の BookAlbum に表示する写真。photographyItems.ts の ID で選ぶ */

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Image } from "@/components/common/Image";
 import { motion, AnimatePresence } from "framer-motion";
-import { GalleryItem } from "@/features/portfolio/types";
+import { GalleryItem } from "@/data/portfolio/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
 

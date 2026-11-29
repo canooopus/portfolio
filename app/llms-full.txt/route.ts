@@ -1,5 +1,5 @@
-import { getSortedPostsData, getRawPostContent } from "@/features/blog/postSource";
-import { photographyItems } from "@/features/photography/photographyItems";
+import { getSortedPostsData, getRawPostContent } from "@/data/blog/postSource";
+import { photographyItems } from "@/data/photography/photographyItems";
 import {
   BOND_PROJECT,
   SITE_AUTHOR,

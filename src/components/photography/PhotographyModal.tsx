@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Image } from "@/components/common/Image";
-import type { PhotographyItem } from "@/features/photography/types";
+import type { PhotographyItem } from "@/data/photography/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
 

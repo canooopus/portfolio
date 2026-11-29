@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import type { TocItem } from "@/features/blog/posts";
+import type { TocItem } from "@/data/blog/posts";
 import { useTocNavigation } from "@/hooks/useTocNavigation";
 import {
   useActiveTocItem,

@@ -1,4 +1,4 @@
-import { getSortedPostsData } from "@/features/blog/postSource";
+import { getSortedPostsData } from "@/data/blog/postSource";
 import {
   BOND_PROJECT,
   SITE_AUTHOR,

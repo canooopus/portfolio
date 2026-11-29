@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getPostMetadata, getSortedPostsData } from "@/features/blog/posts";
+import { getPostMetadata, getSortedPostsData } from "@/data/blog/posts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 

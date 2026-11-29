@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import type { TocItem } from "@/features/blog/posts";
+import type { TocItem } from "@/data/blog/posts";
 
 interface TocContextType {
   /** 表示中の記事の目次（h2 一覧）。記事ページ以外では空配列 */

@@ -2,7 +2,7 @@ import type { PhotographyItem } from "./types";
 
 /**
  * photography ページに表示する全写真の正データ。
- * home に出す写真は src/features/portfolio/galleryItems.ts で ID を選ぶ。
+ * home に出す写真は src/data/portfolio/galleryItems.ts で ID を選ぶ。
  *
  * 並び順は photography ページの2カラムで左右の高さが揃うように調整している。
  * home の並び順は galleryItems.ts の homePhotographyIds で別途指定する。

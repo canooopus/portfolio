@@ -4,7 +4,7 @@ import {
   getPostData,
   getSortedPostsData,
   getPostMetadata,
-} from "@/features/blog/posts";
+} from "@/data/blog/posts";
 import { Inter } from "next/font/google";
 import MermaidScript from "@/components/markdown/MermaidScript";
 import CodeCopyScript from "@/components/markdown/CodeCopyScript";

@@ -1,5 +1,5 @@
-import { photographyItems } from "@/features/photography/photographyItems";
-import type { PostData } from "@/features/blog/posts";
+import { photographyItems } from "@/data/photography/photographyItems";
+import type { PostData } from "@/data/blog/posts";
 import { resolveOptimizedImage } from "@/lib/imageVariants";
 import {
   BOND_PROJECT,
