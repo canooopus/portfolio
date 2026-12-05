@@ -84,19 +84,23 @@ export default function FootnoteScrollScript() {
       // 要素を画面中央へスクロール
       scrollToCenter(shouldUseSmooth ? "smooth" : "auto");
 
+      const correctIfNeeded = () => {
+        const delta = getCenterDelta();
+        if (Math.abs(delta) > 2) {
+          window.scrollBy({ top: delta, behavior: "auto" });
+        }
+      };
+
       if (!shouldUseSmooth) {
         // 即時スクロールの場合は即座にハイライト
         applyHighlight(element);
-        // 初期ロード時など、遅延画像の読み込みで位置がずれる場合に備えて軽く補正する
-        let remaining = 10;
-        const tick = () => {
-          const delta = getCenterDelta();
-          if (Math.abs(delta) < 2 || remaining <= 0) return;
-          remaining -= 1;
-          window.scrollBy({ top: delta, behavior: "auto" });
-          window.requestAnimationFrame(tick);
+        // 初期ロード時など、遅延画像の読み込みで位置がずれる場合に備えて最小限だけ補正する
+        const t1 = window.setTimeout(correctIfNeeded, 120);
+        const t2 = window.setTimeout(correctIfNeeded, 500);
+        correctionCleanup = () => {
+          window.clearTimeout(t1);
+          window.clearTimeout(t2);
         };
-        window.requestAnimationFrame(tick);
         return true;
       }
 
@@ -108,14 +112,14 @@ export default function FootnoteScrollScript() {
 
       // スクロール完了（scrollend）を待ってからハイライトを発火
       let triggered = false;
-      let correctionFrame = 0;
-      let correctionRemaining = 8;
+      let correctionTimer: number | null = null;
       const onScrollEnd = () => {
         if (triggered) return;
         triggered = true;
         applyHighlight(element);
         cleanListeners();
-        scheduleCorrection();
+        // 画像の遅延読み込みで位置がずれた場合に1回だけ補正（連続補正はしない）
+        correctionTimer = window.setTimeout(correctIfNeeded, 300);
       };
 
       // scrollend が発火しなかった場合のタイムアウトフォールバック（最大1000ms）
@@ -128,27 +132,11 @@ export default function FootnoteScrollScript() {
         window.clearTimeout(fallbackTimer);
       };
 
-      // 画像などの遅延読み込みで位置がずれた場合に、中央位置を軽く補正する
-      const scheduleCorrection = () => {
-        if (correctionFrame) {
-          window.cancelAnimationFrame(correctionFrame);
-        }
-        correctionFrame = window.requestAnimationFrame(() => {
-          correctionFrame = 0;
-          const delta = getCenterDelta();
-          if (Math.abs(delta) < 2) return;
-          if (correctionRemaining <= 0) return;
-          correctionRemaining -= 1;
-          window.scrollBy({ top: delta, behavior: "auto" });
-          scheduleCorrection();
-        });
-      };
-
       highlightCleanup = cleanListeners;
       correctionCleanup = () => {
-        if (correctionFrame) {
-          window.cancelAnimationFrame(correctionFrame);
-          correctionFrame = 0;
+        if (correctionTimer !== null) {
+          window.clearTimeout(correctionTimer);
+          correctionTimer = null;
         }
       };
       window.addEventListener("scrollend", onScrollEnd, { once: true });
