@@ -224,6 +224,7 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
     }
 
     let sourceWidth;
+    let sourceHeight;
 
     if (needOptimization) {
       console.log(
@@ -237,6 +238,7 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
       const image = sharp(inputPath);
       const metadata = await image.metadata();
       sourceWidth = metadata.width;
+      sourceHeight = metadata.height;
 
       for (const size of SIZES) {
         const targetWidth = Math.min(size.width, metadata.width || size.width);
@@ -258,19 +260,23 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
 
       processedCount++;
     } else {
-      // 生成済みでも実寸を記録するために元画像の幅だけ取得
+      // 生成済みでも実寸を記録するために元画像のサイズだけ取得
       const metadata = await sharp(inputPath).metadata();
       sourceWidth = metadata.width;
+      sourceHeight = metadata.height;
     }
 
-    // withoutEnlargement により元画像より大きくはならないため、実寸を記録する
+    // withoutEnlargement により元画像より大きくはならないため、実寸（幅・高さ）を記録する
     manifest[relativeImagePath] = Object.fromEntries(
-      SIZES.map((size) => [
-        size.name,
-        Math.min(size.width, sourceWidth || size.width),
-      ])
-    );
-  }
+      SIZES.map((size) => {
+        const width = Math.min(size.width, sourceWidth || size.width);
+        const height =
+          sourceWidth && sourceHeight
+            ? Math.max(1, Math.round((width / sourceWidth) * sourceHeight))
+            : undefined;
+        return [size.name, height ? { width, height } : { width }];
+      })
+    );  }
 
   // 終了後に空ディレクトリを再クリーンアップ
   cleanupOrphanOptimizedFiles();
