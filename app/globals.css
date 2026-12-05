@@ -1528,35 +1528,32 @@ body {
 
 /* スマホ表示 (640px以下) */
 @media (max-width: 640px) {
+  /* PCと同じ横並び（左テキスト・右画像）を維持しつつ画像を縮小 */
   .blog-content a.ogp-card {
-    flex-direction: column-reverse;
-    min-height: auto;
-
     & .ogp-card-image-wrap {
-      width: 100%;
-      min-width: 100%;
-      height: 130px;
-      aspect-ratio: auto;
-      border-left: none;
-      border-bottom: 1px solid var(--color-neutral-100);
-      padding: 0.5rem;
+      width: 120px;
+      min-width: 120px;
+      height: auto;
+      border-left: 1px solid var(--color-neutral-100);
+      border-bottom: none;
+      padding: 0;
     }
 
     & .ogp-card-image {
-      object-fit: contain;
+      object-fit: cover;
     }
 
     & .ogp-card-body {
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 0.9rem;
     }
 
     & .ogp-card-title {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       margin-bottom: 0.25rem;
     }
 
     & .ogp-card-description {
-      font-size: 0.775rem;
+      font-size: 0.75rem;
       margin-bottom: 0.5rem;
     }
   }
