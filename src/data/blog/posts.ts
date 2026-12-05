@@ -74,31 +74,18 @@ function rehypeOptimizeImages() {
       if (resolved.defaultSrc !== originalSrc) {
         node.properties.src = resolved.defaultSrc;
 
-        const hasExplicitWidth =
-          node.properties.width !== undefined ||
-          (typeof node.properties.style === "string" &&
-            /(?:^|;)\s*width\s*:/.test(node.properties.style));
-        const hasExplicitHeight =
-          node.properties.height !== undefined ||
-          (typeof node.properties.style === "string" &&
-            /(?:^|;)\s*height\s*:/.test(node.properties.style));
-
         if (resolved.srcSet) {
           node.properties.srcSet = resolved.srcSet;
 
-          // 明示的な width/style 指定がある画像には誤った sizes ヒントを与えない
+          // width 属性やインライン style でサイズ指定されている画像には
+          // 誤った sizes ヒントを与えない
+          const hasExplicitWidth =
+            node.properties.width !== undefined ||
+            (typeof node.properties.style === "string" &&
+              /(?:^|;)\s*width\s*:/.test(node.properties.style));
+
           if (!hasExplicitWidth) {
             node.properties.sizes = RESPONSIVE_IMAGE_SIZES;
-          }
-        }
-
-        // 実寸を埋めて lazy-load 時のレイアウトシフト（TOCジャンプ位置ズレ）を防ぐ
-        if (!hasExplicitWidth && !hasExplicitHeight) {
-          if (typeof resolved.width === "number") {
-            node.properties.width = resolved.width;
-          }
-          if (typeof resolved.height === "number") {
-            node.properties.height = resolved.height;
           }
         }
 

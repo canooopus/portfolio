@@ -7,7 +7,6 @@ export default function FootnoteScrollScript() {
 
   useEffect(() => {
     let highlightCleanup: (() => void) | null = null;
-    let correctionCleanup: (() => void) | null = null;
 
     const getHighlightElement = (target: HTMLElement): HTMLElement => {
       // 本文側の参照番号の場合: 最も近い段落(p)やブロック要素をハイライト対象とする
@@ -58,87 +57,56 @@ export default function FootnoteScrollScript() {
       ).matches;
       const shouldUseSmooth = smooth && !isReducedMotion;
 
-      // 既存のスクロール待機・位置補正があればクリーンアップ
+      // 既存のスクロール待機リスナー／タイマーがあればクリーンアップ
       if (highlightCleanup) {
         highlightCleanup();
         highlightCleanup = null;
       }
-      if (correctionCleanup) {
-        correctionCleanup();
-        correctionCleanup = null;
-      }
-
-      const getCenterDelta = () => {
-        const rect = element.getBoundingClientRect();
-        const elementCenter = rect.top + rect.height / 2;
-        return elementCenter - window.innerHeight / 2;
-      };
-
-      const scrollToCenter = (behavior: ScrollBehavior) => {
-        element.scrollIntoView({
-          behavior,
-          block: "center",
-        });
-      };
 
       // 要素を画面中央へスクロール
-      scrollToCenter(shouldUseSmooth ? "smooth" : "auto");
-
-      const correctIfNeeded = () => {
-        const delta = getCenterDelta();
-        if (Math.abs(delta) > 2) {
-          window.scrollBy({ top: delta, behavior: "auto" });
-        }
-      };
+      element.scrollIntoView({
+        behavior: shouldUseSmooth ? "smooth" : "auto",
+        block: "center",
+      });
 
       if (!shouldUseSmooth) {
         // 即時スクロールの場合は即座にハイライト
         applyHighlight(element);
-        // 初期ロード時など、遅延画像の読み込みで位置がずれる場合に備えて最小限だけ補正する
-        const t1 = window.setTimeout(correctIfNeeded, 120);
-        const t2 = window.setTimeout(correctIfNeeded, 500);
-        correctionCleanup = () => {
-          window.clearTimeout(t1);
-          window.clearTimeout(t2);
-        };
         return true;
       }
 
       // 既にほぼ中央にある場合はスクロールが発生しないため即座にハイライト
-      if (Math.abs(getCenterDelta()) < 15) {
+      const rect = element.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const elementCenter = rect.top + rect.height / 2;
+      const viewportCenter = viewportHeight / 2;
+      const isAlreadyCentered = Math.abs(elementCenter - viewportCenter) < 15;
+
+      if (isAlreadyCentered) {
         applyHighlight(element);
         return true;
       }
 
       // スクロール完了（scrollend）を待ってからハイライトを発火
       let triggered = false;
-      let correctionTimer: number | null = null;
       const onScrollEnd = () => {
         if (triggered) return;
         triggered = true;
         applyHighlight(element);
         cleanListeners();
-        // 画像の遅延読み込みで位置がずれた場合に1回だけ補正（連続補正はしない）
-        correctionTimer = window.setTimeout(correctIfNeeded, 300);
       };
 
-      // scrollend が発火しなかった場合のタイムアウトフォールバック（最大1000ms）
-      const fallbackTimer = window.setTimeout(() => {
+      // 万一 scrollend が発火しなかった場合のタイムアウトフォールバック（最大1000ms）
+      const fallbackTimer = setTimeout(() => {
         onScrollEnd();
       }, 1000);
 
       const cleanListeners = () => {
         window.removeEventListener("scrollend", onScrollEnd);
-        window.clearTimeout(fallbackTimer);
+        clearTimeout(fallbackTimer);
       };
 
       highlightCleanup = cleanListeners;
-      correctionCleanup = () => {
-        if (correctionTimer !== null) {
-          window.clearTimeout(correctionTimer);
-          correctionTimer = null;
-        }
-      };
       window.addEventListener("scrollend", onScrollEnd, { once: true });
 
       return true;
@@ -188,7 +156,6 @@ export default function FootnoteScrollScript() {
       if (initialTimer) clearTimeout(initialTimer);
       if (activeTimerRef.current) clearTimeout(activeTimerRef.current);
       if (highlightCleanup) highlightCleanup();
-      if (correctionCleanup) correctionCleanup();
       if (container) {
         container.removeEventListener("click", handleClick as EventListener);
       }

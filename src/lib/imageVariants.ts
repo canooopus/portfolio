@@ -3,30 +3,16 @@ import imageManifest from "@/generated/image-manifest.json";
 export type ImageVariantName = "thumb" | "medium" | "large";
 export type ImageVariant = ImageVariantName | "auto";
 
-type VariantSize = { width: number; height?: number };
-type VariantValue = number | VariantSize;
-type VariantSizes = Partial<Record<ImageVariantName, VariantValue>>;
+type VariantWidths = Partial<Record<ImageVariantName, number>>;
 
-const sizesByPath = imageManifest as unknown as Record<string, VariantSizes>;
+const widthsByPath: Record<string, VariantWidths> = imageManifest;
 
-const normalizedSizes = new Map(
-  Object.entries(sizesByPath).map(([key, sizes]) => [key.toLowerCase(), sizes]),
+const normalizedWidths = new Map(
+  Object.entries(widthsByPath).map(([key, widths]) => [
+    key.toLowerCase(),
+    widths,
+  ]),
 );
-
-function readSize(value: VariantValue | undefined): VariantSize | undefined {
-  if (typeof value === "number") {
-    return value > 0 ? { width: value } : undefined;
-  }
-  if (value && typeof value.width === "number" && value.width > 0) {
-    return {
-      width: value.width,
-      ...(typeof value.height === "number" && value.height > 0
-        ? { height: value.height }
-        : {}),
-    };
-  }
-  return undefined;
-}
 
 const VARIANT_ORDER: ImageVariantName[] = ["thumb", "medium", "large"];
 
@@ -48,8 +34,6 @@ const LOCAL_IMAGE_PATTERN =
 export interface ResolvedImageSource {
   defaultSrc: string;
   srcSet?: string;
-  width?: number;
-  height?: number;
 }
 
 /**
@@ -85,48 +69,39 @@ export function resolveOptimizedImage(
     : OPTIMIZED_PREFIX;
   const srcFor = (name: ImageVariantName) => `${prefix}/${baseName}-${name}.webp`;
 
-  const sizes = normalizedSizes.get(src.slice("/images/".length).toLowerCase());
-
   if (variant !== "auto") {
-    const selected = readSize(sizes?.[variant]);
-    return {
-      defaultSrc: srcFor(variant),
-      ...(selected ? { width: selected.width, height: selected.height } : {}),
-    };
+    return { defaultSrc: srcFor(variant) };
   }
 
-  if (!sizes) {
+  const widths = normalizedWidths.get(
+    src.slice("/images/".length).toLowerCase(),
+  );
+
+  if (!widths) {
     // 実寸が不明な場合は幅記述子を偽らず、medium を単体で使う
     return { defaultSrc: srcFor("medium") };
   }
 
   // 元画像が小さいと同じ幅のバリアントが複数できるため 1 つにまとめる
-  const byWidth = new Map<number, { url: string; height?: number }>();
+  const byWidth = new Map<number, string>();
   for (const name of VARIANT_ORDER) {
-    const size = readSize(sizes[name]);
-    if (size) {
-      byWidth.set(size.width, {
-        url: srcFor(name),
-        height: size.height,
-      });
+    const width = widths[name];
+    if (typeof width === "number" && width > 0) {
+      byWidth.set(width, srcFor(name));
     }
   }
 
   const candidates = [...byWidth.entries()].sort(([a], [b]) => a - b);
-  const defaultName: ImageVariantName = readSize(sizes.medium)
+  const defaultName: ImageVariantName = widths.medium
     ? "medium"
-    : readSize(sizes.large)
+    : widths.large
       ? "large"
       : "thumb";
-  const defaultSize = readSize(sizes[defaultName]);
 
   return {
     defaultSrc: srcFor(defaultName),
     srcSet: candidates.length
-      ? candidates.map(([width, item]) => `${item.url} ${width}w`).join(", ")
+      ? candidates.map(([width, url]) => `${url} ${width}w`).join(", ")
       : undefined,
-    ...(defaultSize
-      ? { width: defaultSize.width, height: defaultSize.height }
-      : {}),
   };
 }
