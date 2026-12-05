@@ -5,12 +5,18 @@ export type ImageVariant = ImageVariantName | "auto";
 
 type VariantWidths = Partial<Record<ImageVariantName, number>>;
 
-const widthsByPath: Record<string, VariantWidths> = imageManifest;
+interface ManifestEntry extends VariantWidths {
+  /** 元画像の実寸（EXIF 回転適用後）。`<img>` の width/height に使う。 */
+  width?: number;
+  height?: number;
+}
 
-const normalizedWidths = new Map(
-  Object.entries(widthsByPath).map(([key, widths]) => [
+const entriesByPath: Record<string, ManifestEntry> = imageManifest;
+
+const normalizedEntries = new Map(
+  Object.entries(entriesByPath).map(([key, entry]) => [
     key.toLowerCase(),
-    widths,
+    entry,
   ]),
 );
 
@@ -73,7 +79,7 @@ export function resolveOptimizedImage(
     return { defaultSrc: srcFor(variant) };
   }
 
-  const widths = normalizedWidths.get(
+  const widths = normalizedEntries.get(
     src.slice("/images/".length).toLowerCase(),
   );
 
@@ -104,4 +110,46 @@ export function resolveOptimizedImage(
       ? candidates.map(([width, url]) => `${url} ${width}w`).join(", ")
       : undefined,
   };
+}
+
+export interface ImageIntrinsicSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * `/images/...` の元画像実寸を manifest から取得する。
+ *
+ * `<img>` の width / height 属性に指定してアスペクト比を先に予約し、
+ * lazy 読み込み時のレイアウトシフト（目次ジャンプの位置ズレ）を防ぐ。
+ * manifest に無い画像（外部 URL など）は `undefined` を返す。
+ */
+export function getImageIntrinsicSize(
+  src: string,
+): ImageIntrinsicSize | undefined {
+  // 外部URL・data URL などは実寸が分からない
+  if (/^(?:https?:|data:|blob:)/i.test(src)) {
+    return undefined;
+  }
+
+  if (!LOCAL_IMAGE_PATTERN.test(src)) {
+    return undefined;
+  }
+
+  const entry = normalizedEntries.get(
+    src.slice("/images/".length).toLowerCase(),
+  );
+  const width = entry?.width;
+  const height = entry?.height;
+
+  if (
+    typeof width === "number" &&
+    width > 0 &&
+    typeof height === "number" &&
+    height > 0
+  ) {
+    return { width, height };
+  }
+
+  return undefined;
 }

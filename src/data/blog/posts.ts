@@ -18,6 +18,7 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
 import {
+  getImageIntrinsicSize,
   RESPONSIVE_IMAGE_SIZES,
   resolveOptimizedImage,
 } from "@/lib/imageVariants";
@@ -55,11 +56,29 @@ export interface PostData extends PostMetadata {
  */
 
 /**
+ * width / height 属性の値を正の数値として取り出す。
+ * rehype-raw は `width="320"` を数値に変換するが、文字列の場合もある。
+ */
+function toPositiveNumber(value: unknown): number | undefined {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value > 0 ? value : undefined;
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  }
+  return undefined;
+}
+
+/**
  * Markdown内の画像（<img src="...">）を事前生成WebP & srcsetに自動変換するRehypeプラグイン
  *
  * srcset の幅は `scripts/optimize-images.mjs` が出力した実寸マニフェストを参照する。
  * 固定値だと元画像が小さいときに記述子と実ファイル幅がずれ、高 DPR 端末で
  * 画像が想定より小さい CSS 幅で表示されてしまう。
+ *
+ * 併せて元画像の実寸比から width / height 属性を補完する。lazy 読み込みの画像は
+ * 読み込みまで高さを持たず、目次ジャンプ中にレイアウトが伸びて位置がずれるため。
  */
 function rehypeOptimizeImages() {
   function visit(node: HastRoot | HastNode) {
@@ -72,6 +91,13 @@ function rehypeOptimizeImages() {
       const resolved = resolveOptimizedImage(originalSrc);
 
       if (resolved.defaultSrc !== originalSrc) {
+        // 属性を追加する前に著者指定のサイズを判定しておく
+        const explicitWidth = toPositiveNumber(node.properties.width);
+        const explicitHeight = toPositiveNumber(node.properties.height);
+        const hasExplicitWidthInStyle =
+          typeof node.properties.style === "string" &&
+          /(?:^|;)\s*width\s*:/.test(node.properties.style);
+
         node.properties.src = resolved.defaultSrc;
 
         if (resolved.srcSet) {
@@ -79,13 +105,34 @@ function rehypeOptimizeImages() {
 
           // width 属性やインライン style でサイズ指定されている画像には
           // 誤った sizes ヒントを与えない
-          const hasExplicitWidth =
-            node.properties.width !== undefined ||
-            (typeof node.properties.style === "string" &&
-              /(?:^|;)\s*width\s*:/.test(node.properties.style));
-
-          if (!hasExplicitWidth) {
+          if (explicitWidth === undefined && !hasExplicitWidthInStyle) {
             node.properties.sizes = RESPONSIVE_IMAGE_SIZES;
+          }
+        }
+
+        // 実寸比から不足している width / height を補完する。
+        // 後から高さが変わらないよう、両方揃っている画像はそのままにする。
+        const intrinsic = getImageIntrinsicSize(originalSrc);
+        if (intrinsic) {
+          if (explicitWidth !== undefined && explicitHeight === undefined) {
+            node.properties.height = Math.max(
+              1,
+              Math.round((explicitWidth * intrinsic.height) / intrinsic.width),
+            );
+          } else if (
+            explicitWidth === undefined &&
+            explicitHeight !== undefined
+          ) {
+            node.properties.width = Math.max(
+              1,
+              Math.round((explicitHeight * intrinsic.width) / intrinsic.height),
+            );
+          } else if (
+            explicitWidth === undefined &&
+            explicitHeight === undefined
+          ) {
+            node.properties.width = intrinsic.width;
+            node.properties.height = intrinsic.height;
           }
         }
 

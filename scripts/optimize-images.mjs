@@ -112,6 +112,9 @@ export function cleanupOrphanOptimizedFiles(dir = OUTPUT_DIR) {
  * srcset の幅記述子（480w / 800w / 1280w 固定）と実ファイルの幅がずれる。
  * そのずれがスマホ（高 DPR）で画像が小さく表示される原因になるので、
  * 実際に生成された幅を JSON に保存して srcset 生成側で参照する。
+ *
+ * 併せて元画像の実寸（width / height）も記録する。こちらは `<img>` の
+ * width / height 属性に使い、lazy 読み込み時のレイアウトシフトを防ぐ。
  */
 function writeImageManifest(manifest) {
   const sorted = Object.fromEntries(
@@ -224,6 +227,8 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
     }
 
     let sourceWidth;
+    let sourceHeight;
+    let orientation;
 
     if (needOptimization) {
       console.log(
@@ -237,6 +242,8 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
       const image = sharp(inputPath);
       const metadata = await image.metadata();
       sourceWidth = metadata.width;
+      sourceHeight = metadata.height;
+      orientation = metadata.orientation;
 
       for (const size of SIZES) {
         const targetWidth = Math.min(size.width, metadata.width || size.width);
@@ -258,18 +265,31 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
 
       processedCount++;
     } else {
-      // 生成済みでも実寸を記録するために元画像の幅だけ取得
+      // 生成済みでも実寸を記録するために元画像のサイズだけ取得
       const metadata = await sharp(inputPath).metadata();
       sourceWidth = metadata.width;
+      sourceHeight = metadata.height;
+      orientation = metadata.orientation;
     }
 
+    // 元画像の実寸（EXIF 回転を適用した縦横）を記録する。
+    // `<img>` の width / height 属性に使い、lazy 読み込み時のレイアウトシフトを防ぐ。
+    const rotated = typeof orientation === "number" && orientation >= 5;
+    const originalWidth = rotated ? sourceHeight : sourceWidth;
+    const originalHeight = rotated ? sourceWidth : sourceHeight;
+
     // withoutEnlargement により元画像より大きくはならないため、実寸を記録する
-    manifest[relativeImagePath] = Object.fromEntries(
-      SIZES.map((size) => [
-        size.name,
-        Math.min(size.width, sourceWidth || size.width),
-      ])
-    );
+    manifest[relativeImagePath] = {
+      ...(originalWidth && originalHeight
+        ? { width: originalWidth, height: originalHeight }
+        : {}),
+      ...Object.fromEntries(
+        SIZES.map((size) => [
+          size.name,
+          Math.min(size.width, sourceWidth || size.width),
+        ])
+      ),
+    };
   }
 
   // 終了後に空ディレクトリを再クリーンアップ

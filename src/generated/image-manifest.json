@@ -1,120 +1,168 @@
 {
   "blog/building_my_personal_website/gallery.png": {
+    "width": 772,
+    "height": 521,
     "thumb": 480,
     "medium": 772,
     "large": 772
   },
   "blog/custom_image_optimization_pipeline/sample(1).jpg": {
+    "width": 2600,
+    "height": 1548,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/custom_image_optimization_pipeline/sample(2).jpg": {
+    "width": 7360,
+    "height": 4912,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(1).jpg": {
+    "width": 2600,
+    "height": 1548,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(2).jpg": {
+    "width": 7360,
+    "height": 4912,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(3).jpg": {
+    "width": 7360,
+    "height": 4912,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(4).jpg": {
+    "width": 5472,
+    "height": 3648,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(5).jpg": {
+    "width": 4621,
+    "height": 3072,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(6).jpg": {
+    "width": 5701,
+    "height": 3801,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(7).jpg": {
+    "width": 4928,
+    "height": 3264,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "blog/list_of_markdown_expressions/sample(8).jpg": {
+    "width": 6000,
+    "height": 4000,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo1.jpg": {
+    "width": 2851,
+    "height": 2851,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo10.jpg": {
+    "width": 4096,
+    "height": 3618,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo11.jpeg": {
+    "width": 4096,
+    "height": 3072,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo12.jpeg": {
+    "width": 2878,
+    "height": 3852,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo13.jpg": {
+    "width": 4096,
+    "height": 3072,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo2.jpg": {
+    "width": 3074,
+    "height": 4096,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo3.jpg": {
+    "width": 3072,
+    "height": 4096,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo4.jpg": {
+    "width": 3264,
+    "height": 2448,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo5.jpg": {
+    "width": 3014,
+    "height": 3012,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo6.jpg": {
+    "width": 3828,
+    "height": 2154,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo7.jpeg": {
+    "width": 2822,
+    "height": 2822,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo8.jpeg": {
+    "width": 4096,
+    "height": 3052,
     "thumb": 480,
     "medium": 800,
     "large": 1280
   },
   "home/gallery/photo9.jpeg": {
+    "width": 1109,
+    "height": 1107,
     "thumb": 480,
     "medium": 800,
     "large": 1109
