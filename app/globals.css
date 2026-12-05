@@ -1528,23 +1528,10 @@ body {
 
 /* スマホ表示 (640px以下) */
 @media (max-width: 640px) {
-  /* PCと同じ横並び（左テキスト・右画像）を維持しつつ画像を縮小 */
+  /* モバイルでは画像を非表示にしてテキストのみのコンパクトなカードに */
   .blog-content a.ogp-card {
     & .ogp-card-image-wrap {
-      width: 120px;
-      min-width: 120px;
-      height: auto;
-      border-left: 1px solid var(--color-neutral-100);
-      border-bottom: none;
-      padding: 0;
-    }
-
-    & .ogp-card-image {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      display: none;
     }
 
     & .ogp-card-body {
