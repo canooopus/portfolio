@@ -225,6 +225,17 @@ function renderOgpCardHtml(ogp: OgpData): string {
   const safeDomain = escapeHtml(ogp.domain);
   const safeFavicon = ogp.favicon ? escapeHtml(ogp.favicon) : "";
   const safeImage = ogp.image ? escapeHtml(ogp.image) : "";
+  // 画像の周囲に余白が出ないよう、同じ画像をぼかして背景に敷くための CSS 変数
+  // （CSS の url("...") 用にエスケープしてから HTML 属性用にエスケープする）
+  const cssImageUrl = ogp.image
+    ? ogp.image
+        .replace(/\\/g, "\\\\")
+        .replace(/"/g, '\\"')
+        .replace(/[\r\n]+/g, "")
+    : "";
+  const imageBackgroundStyle = ogp.image
+    ? ` style="--ogp-image: url(&quot;${escapeHtml(cssImageUrl)}&quot;)"`
+    : "";
 
   return `
 <div class="ogp-card-container not-prose my-6">
@@ -239,7 +250,7 @@ function renderOgpCardHtml(ogp: OgpData): string {
     </div>
     ${
       safeImage
-        ? `<div class="ogp-card-image-wrap">
+        ? `<div class="ogp-card-image-wrap"${imageBackgroundStyle}>
         <img src="${safeImage}" alt="${safeTitle}" class="ogp-card-image" loading="lazy" />
       </div>`
         : ""
