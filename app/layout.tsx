@@ -6,7 +6,6 @@ import { MenuProvider } from "@/context/MenuContext";
 import { TocProvider } from "@/context/TocContext";
 import FloatingMenu from "@/components/layout/FloatingMenu";
 import Footer from "@/components/layout/Footer";
-import ScrollEdgeBlur from "@/components/layout/ScrollEdgeBlur";
 import { ScrollRestoration, WebMcpProvider } from "@/components/common";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "katex/dist/katex.min.css";
@@ -52,7 +51,6 @@ export default function RootLayout({
         {/* ARD の追加 discovery mechanism。React が <head> に hoist する */}
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <ScrollRestoration />
-        <ScrollEdgeBlur />
         <WebMcpProvider />
         <TocProvider>
           <MenuProvider>
