@@ -121,5 +121,29 @@
     "image": "https://opengraph.githubassets.com/63a983a00d6dd9aa7ccede38526de26f8652497189a2f742479044cb6f92ed91/MindTheGapps/17.0.0-arm64/releases/tag/MindTheGapps-17.0.0-arm64-20261127_104311",
     "domain": "github.com",
     "favicon": "https://www.google.com/s2/favicons?domain=github.com&sz=64"
+  },
+  "https://learn.microsoft.com/windows/apps/windows-sdk/downloads": {
+    "url": "https://learn.microsoft.com/windows/apps/windows-sdk/downloads",
+    "title": "Windows SDK downloads - Windows apps",
+    "description": "Downloads for the Windows SDK",
+    "image": "https://learn.microsoft.com/en-us/media/open-graph-image.png",
+    "domain": "learn.microsoft.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=learn.microsoft.com&sz=64"
+  },
+  "https://developer.android.com/tools/releases/platform-tools": {
+    "url": "https://developer.android.com/tools/releases/platform-tools",
+    "title": "Informacje o wersji narzędzi platformy SDK  |  Android Studio  |  Android Developers",
+    "description": "Android SDK Platform-Tools jest komponentem pakietu Android SDK.",
+    "image": "https://developer.android.com/static/images/social/android-developers.png?hl=pl",
+    "domain": "developer.android.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=developer.android.com&sz=64"
+  },
+  "https://developer.amazon.com/docs/fire-tablets/connecting-adb-to-device.html#install_usb_driver": {
+    "url": "https://developer.amazon.com/docs/fire-tablets/connecting-adb-to-device.html#install_usb_driver",
+    "title": "Connect to Fire Tablet through ADB (Fire Tablets) | Fire Tablets",
+    "description": "You can use Android Debug Bridge (ADB) to connect your Fire tablet to your computer for testing and debugging. You connect your computer to your Fire tablet through a micro-USB ...",
+    "image": "https://dhhmpfovkf2ub.cloudfront.net/en-US/home.thumb.800.480.png",
+    "domain": "developer.amazon.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=developer.amazon.com&sz=64"
   }
 }

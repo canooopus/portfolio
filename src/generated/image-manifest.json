@@ -34,6 +34,20 @@
     "medium": 800,
     "large": 1280
   },
+  "blog/installing_lineageos_on_fire_tablet/home.png": {
+    "width": 1920,
+    "height": 1200,
+    "thumb": 480,
+    "medium": 800,
+    "large": 1280
+  },
+  "blog/installing_lineageos_on_fire_tablet/lock.png": {
+    "width": 1920,
+    "height": 1200,
+    "thumb": 480,
+    "medium": 800,
+    "large": 1280
+  },
   "blog/list_of_markdown_expressions/sample(1).jpg": {
     "width": 2600,
     "height": 1548,
