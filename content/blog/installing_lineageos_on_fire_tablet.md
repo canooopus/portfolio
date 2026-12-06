@@ -357,12 +357,12 @@ Once the environment is ready, everything from flashing LineageOS Recovery to ru
 This was my first time using a custom ROM, and it feels just as easy to use as standard Android. Aside from the default Camera and Files apps, the preinstalled apps are a bit bare-bones, so I recommend installing Google's official apps from the Play Store.
 
 <figure>
-  <img src="\images\blog\installing_lineageos_on_fire_tablet\home.png" alt="Home screen" />
+  <img src="/images/blog/installing_lineageos_on_fire_tablet/home.png" alt="Home screen" />
   <figcaption>Home screen</figcaption>
 </figure>
 
 <figure>
-  <img src="\images\blog\installing_lineageos_on_fire_tablet\lock.png" alt="Lock screen" />
+  <img src="/images/blog/installing_lineageos_on_fire_tablet/lock.png" alt="Lock screen" />
   <figcaption>Lock screen</figcaption>
 </figure>
 
