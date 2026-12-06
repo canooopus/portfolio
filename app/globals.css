@@ -1558,18 +1558,18 @@ body {
   position: fixed;
   left: 0;
   right: 0;
+  height: 64px;
   z-index: 40;
   pointer-events: none;
   opacity: 0;
   background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
   transition: opacity 0.3s ease;
   will-change: opacity;
 }
 
 .scroll-edge-blur--top {
   top: 0;
-  height: 90px;
   -webkit-mask-image: linear-gradient(
     to bottom,
     #000 0,
@@ -1586,7 +1586,6 @@ body {
 
 .scroll-edge-blur--bottom {
   bottom: 0;
-  height: 100px;
   -webkit-mask-image: linear-gradient(
     to top,
     #000 0,
