@@ -23,6 +23,8 @@ const FIXED_TAG_COLORS: Record<string, string> = {
   design: "bg-red-100 text-red-700",
   dev: "bg-orange-100 text-orange-700",
   self: "bg-sky-100 text-sky-700",
+  things: "bg-pink-100 text-pink-700",
+  life: "bg-emerald-100 text-emerald-700",
 };
 
 function colorForTag(tag: string): string {
