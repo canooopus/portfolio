@@ -8,7 +8,7 @@ I recently got my hands on an Amazon Fire HD 10 (11th Gen, 2021 model).
 
 ![Amazon Fire HD 10 11th](https://monosukiblog.com/wp-content/uploads/2021/05/fire-hd10-2021-3.jpg)
 
-Instead of keeping it on Fire OS, I unlocked the bootloader and installed a near-stock Android custom ROM, "LineageOS 24.0 (based on Android 17)," along with the Google apps package "MindTheGApps."
+Instead of keeping it on Fire OS, I unlocked the bootloader and installed a near-stock Android custom ROM, LineageOS 24.0 (based on Android 17), along with the Google apps package MindTheGApps.
 
 When I actually went through the process, I stumbled much more on the Windows PC side—setting up drivers, dealing with PowerShell execution restrictions, and getting ADB / Fastboot recognition working—than on the tablet itself.  
 I've put together the exact steps that worked and how to fix the issues I ran into, hoping this helps anyone else stuck trying to get `fastboot` or `adb sideload` working on Windows.
@@ -29,7 +29,7 @@ I've put together the exact steps that worked and how to fix the issues I ran in
 
 ## Overview
 
-The overall flow is as follows. On Windows, "4. Windows Fastboot Driver" is especially prone to snags.
+The overall flow is as follows. On Windows, [4. Windows Fastboot Driver](#4-windows-fastboot-driver) is especially prone to snags.
 
 ```mermaid
 flowchart TD
@@ -95,9 +95,9 @@ First, remove the Fire OS restrictions so you can run a custom bootloader and cu
 ### Enable ADB Debugging
 
 1. Open **Settings > Device Options > About Fire Tablet** in Fire OS.
-2. **Tap "Serial Number" 7 times** to enable "Developer Options."
-3. Turn on **USB Debugging** inside "Developer Options."
-4. Connect the tablet to your PC via USB. When the "Allow USB debugging?" prompt appears on the tablet screen, check "Always allow from this computer" and tap **OK**.
+2. Tap **Serial Number** 7 times to enable **Developer Options**.
+3. Turn on **USB Debugging** inside **Developer Options**.
+4. Connect the tablet to your PC via USB. When the _Allow USB debugging?_ prompt appears on the tablet screen, check **Always allow from this computer** and tap **OK**.
 
 ### Temporary Root (GhostLock)
 
@@ -189,7 +189,7 @@ I decided to use `winusb-fastboot` to install a signed WinUSB driver, and ran in
 1. **Running `.\build-and-install.ps1` opens Notepad**  
    Because I ran it in Command Prompt (`cmd.exe`), Windows launched Notepad, the default app for `.ps1` files. It must be run in PowerShell.
 2. **Running `Set-ExecutionPolicy` in `cmd.exe` throws an error**  
-   `Set-ExecutionPolicy` is a PowerShell-only cmdlet. I had to search for "Windows PowerShell" in the Start menu, right-click it, and select **Run as administrator** (so the prompt starts with `PS C:\...>`).
+   `Set-ExecutionPolicy` is a PowerShell-only cmdlet. I had to search for Windows PowerShell in the Start menu, right-click it, and select **Run as administrator** (so the prompt starts with `PS C:\...>`).
 3. **Script execution blocked by `PSSecurityException`**  
    This was caused by the downloaded-file block attribute (`Zone.Identifier`) and PowerShell's execution policy restriction. You can bypass this using `Unblock-File` and relaxing the execution policy for the current process.
 4. **`makecat.exe` not found error**  
@@ -286,7 +286,7 @@ The PC will show `serving: ... (~XX%)` as it transfers. Once it finishes with `T
 #### Troubleshooting
 
 - **If you see `no devices/emulators found`:**  
-  Either the tablet isn't on the "Apply update > Apply from ADB" waiting screen, or it's a USB port/cable compatibility issue. Put the tablet into the waiting screen and retry; if it still fails, try a USB 2.0 port or a different cable[^adb-empty].
+  Either the tablet isn't on the **Apply update > Apply from ADB** waiting screen, or it's a USB port/cable compatibility issue. Put the tablet into the waiting screen and retry; if it still fails, try a USB 2.0 port or a different cable[^adb-empty].
 - **If you see `device unauthorized`:**  
   ADB authorization hasn't been granted yet. Accept the authorization prompt on the tablet, or restart the ADB server on your PC:
   ```powershell
@@ -336,7 +336,7 @@ The swipe lock screen appeared during `Attempt 1/15`
 : Caused by the downloaded-file block attribute and execution policy restrictions. Run `Get-ChildItem -File | Unblock-File` and `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force`.
 
 `makecat.exe not found under 'Windows Kits\10\bin\*\x64'`
-: The catalog signing tool is not installed on your PC. Install "Windows SDK Signing Tools for Desktop Apps" from the Windows SDK installer.
+: The catalog signing tool is not installed on your PC. Install **Windows SDK Signing Tools for Desktop Apps** from the Windows SDK installer.
 
 `fastboot devices` gives no response / `< waiting for any device >`
 : Default Windows drivers do not recognize the Fastboot device. Run `winusb-fastboot` from its dedicated folder to install a signed WinUSB driver.
@@ -344,7 +344,7 @@ The swipe lock screen appeared during `Attempt 1/15`
 ### ADB Sideload
 
 `adb: sideload connection failed: no devices/emulators found`
-: Either recovery isn't on the "Apply from ADB" screen, or it's a USB issue. Open "Apply update > Apply from ADB" and retry; if that fails, try a USB 2.0 port or another cable.
+: Either recovery isn't on the **Apply from ADB** screen, or it's a USB issue. Open **Apply update > Apply from ADB** and retry; if that fails, try a USB 2.0 port or another cable.
 
 `adb: sideload connection failed: device unauthorized`
 : ADB authorization on the tablet is incomplete or the auth cache is out of sync. Approve the prompt on the tablet and run `adb kill-server` -> `adb start-server` on the PC.
@@ -374,4 +374,4 @@ I hope this helps anyone looking to install a custom ROM on their Fire HD 10 (20
 
 [^av]: Antivirus software or browsers may flag the file as a false positive; the XDA thread notes this is due to the nature of the exploit tool.
 
-[^adb-empty]: If running `adb devices` shows nothing below `List of devices attached`, the tablet is likely in Fastboot mode or another state rather than ADB mode (such as the "Apply from ADB" screen).
+[^adb-empty]: If running `adb devices` shows nothing below `List of devices attached`, the tablet is likely in Fastboot mode or another state rather than ADB mode (such as the **Apply from ADB** screen).
