@@ -1,4 +1,18 @@
 {
+  "blog/a/home.png": {
+    "width": 1920,
+    "height": 1200,
+    "thumb": 480,
+    "medium": 800,
+    "large": 1280
+  },
+  "blog/a/lock.png": {
+    "width": 1920,
+    "height": 1200,
+    "thumb": 480,
+    "medium": 800,
+    "large": 1280
+  },
   "blog/building_my_personal_website/gallery.png": {
     "width": 772,
     "height": 521,

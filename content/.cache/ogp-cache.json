@@ -37,5 +37,89 @@
     "description": "",
     "domain": "open.spotify.com",
     "favicon": "https://www.google.com/s2/favicons?domain=open.spotify.com&sz=64"
+  },
+  "https://xdaforums.com/attachments/ghostlock-trona-v1-0-1-zip.6404099/?hash=9d07c3dba6fe9f67c4ed1cb5f2e1b790": {
+    "url": "https://xdaforums.com/attachments/ghostlock-trona-v1-0-1-zip.6404099/?hash=9d07c3dba6fe9f67c4ed1cb5f2e1b790",
+    "title": "xdaforums.com",
+    "description": "",
+    "domain": "xdaforums.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=xdaforums.com&sz=64"
+  },
+  "https://learn.microsoft.com/ja-jp/windows/apps/windows-sdk/downloads": {
+    "url": "https://learn.microsoft.com/ja-jp/windows/apps/windows-sdk/downloads",
+    "title": "Windows SDK のダウンロード - Windows apps",
+    "description": "Windows SDK のダウンロード",
+    "image": "https://learn.microsoft.com/en-us/media/open-graph-image.png",
+    "domain": "learn.microsoft.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=learn.microsoft.com&sz=64"
+  },
+  "https://developer.android.com/tools/releases/platform-tools?hl=ja": {
+    "url": "https://developer.android.com/tools/releases/platform-tools?hl=ja",
+    "title": "SDK Platform-Tools リリースノート  |  Android Studio  |  Android Developers",
+    "description": "Android SDK Platform-Tools は Android SDK 用のコンポーネントです。",
+    "image": "https://developer.android.com/static/images/social/android-developers.png?hl=ja",
+    "domain": "developer.android.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=developer.android.com&sz=64"
+  },
+  "https://amzndevresources.com/firetablets/kindle_fire_usb_driver.zip": {
+    "url": "https://amzndevresources.com/firetablets/kindle_fire_usb_driver.zip",
+    "title": "amzndevresources.com",
+    "description": "",
+    "domain": "amzndevresources.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=amzndevresources.com&sz=64"
+  },
+  "https://xdaforums.com/attachments/amonet-trona-v1-2-0-zip.6408899/?hash=46ada4813082611eef296c7f864c8816": {
+    "url": "https://xdaforums.com/attachments/amonet-trona-v1-2-0-zip.6408899/?hash=46ada4813082611eef296c7f864c8816",
+    "title": "xdaforums.com",
+    "description": "",
+    "domain": "xdaforums.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=xdaforums.com&sz=64"
+  },
+  "https://developer.amazon.com/ja/docs/fire-tablets/connecting-adb-to-device.html#install_usb_driver": {
+    "url": "https://developer.amazon.com/ja/docs/fire-tablets/connecting-adb-to-device.html#install_usb_driver",
+    "title": "ADBを使用してFireタブレットに接続する方法 | Fireタブレット",
+    "description": "ADBを使用してFireタブレットに接続する方法            Android Debug Bridge（...",
+    "domain": "developer.amazon.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=developer.amazon.com&sz=64"
+  },
+  "https://xdaforums.com/t/temp-root-fire-fire-hd-10-fire-hd-10-plus-11th-gen-trona-trona_plus.4805804/": {
+    "url": "https://xdaforums.com/t/temp-root-fire-fire-hd-10-fire-hd-10-plus-11th-gen-trona-trona_plus.4805804/",
+    "title": "[Temp ROOT] Fire Fire HD 10 / Fire HD 10 Plus - 11th Gen (trona/trona_plus)",
+    "description": "Introduction\nThis is a kernel root exploit based on CyberMeowfia&#039;s CVE-2026-43499, adapted for the 11th generation series of the Fire HD 10 / Fire HD 10...",
+    "image": "https://xdaforums.com/data/assets/logo/header-forum.jpeg",
+    "domain": "xdaforums.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=xdaforums.com&sz=64"
+  },
+  "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-fire-hd-10-hd-10-plus-11th-gen-2021-trona.4805805/": {
+    "url": "https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-fire-hd-10-hd-10-plus-11th-gen-2021-trona.4805805/",
+    "title": "[UNLOCK][ROOT][TWRP][UNBRICK] Amazon Fire HD 10 / HD 10 Plus (11th Gen, 2021) [trona]",
+    "description": "Read this whole guide before starting.\n\nTHIS IS ONLY for the 11th gen Fire HD 10 / Fire HD 10 Plus released in 2021!\n\nThis process carries a significant...",
+    "image": "https://xdaforums.com/data/assets/logo/header-forum.jpeg",
+    "domain": "xdaforums.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=xdaforums.com&sz=64"
+  },
+  "https://github.com/wjdob/firehd11g-unlock-public/tree/main/stage3-recovery/host/winusb-fastboot": {
+    "url": "https://github.com/wjdob/firehd11g-unlock-public/tree/main/stage3-recovery/host/winusb-fastboot",
+    "title": "firehd11g-unlock-public/stage3-recovery/host/winusb-fastboot at main · wjdob/firehd11g-unlock-public",
+    "description": "Documented dead ends: why the Amazon Fire HD 10 (11th gen, trona/MT8183) cannot be bootloader-unlocked. Reverse-engineering record, brick taxonomy, and a refutation of a fabricated offset PR. No unlock exists; hardware (eMMC ISP) is the only remaining route. - firehd11g-unlock-public/stage3-recovery/host/winusb-fastboot at main · wjdob/firehd11g-unlock-public",
+    "image": "https://opengraph.githubassets.com/4bd4ab250e83fd70e57b7529b66b7afb7e942631bea1023171809eda96fe1a09/wjdob/firehd11g-unlock-public",
+    "domain": "github.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=github.com&sz=64"
+  },
+  "https://github.com/amazon-oss/releases/releases/tag/lineage-24-trona-v0.1": {
+    "url": "https://github.com/amazon-oss/releases/releases/tag/lineage-24-trona-v0.1",
+    "title": "Release LineageOS 24.0 for Amazon Fire HD 10 / HD 10 Plus (11th Gen, 2021) [trona] · amazon-oss/releases",
+    "description": "Contribute to amazon-oss/releases development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/b42b34a1e9a5e095c81989b39fd9b21e0796bba42afbc9c5a07786bb77342362/amazon-oss/releases/releases/tag/lineage-24-trona-v0.1",
+    "domain": "github.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=github.com&sz=64"
+  },
+  "https://github.com/MindTheGapps/17.0.0-arm64/releases/tag/MindTheGapps-17.0.0-arm64-20261127_104311": {
+    "url": "https://github.com/MindTheGapps/17.0.0-arm64/releases/tag/MindTheGapps-17.0.0-arm64-20261127_104311",
+    "title": "Release MindTheGapps-17.0.0-arm64-20261127_104311 · MindTheGapps/17.0.0-arm64",
+    "description": "Contribute to MindTheGapps/17.0.0-arm64 development by creating an account on GitHub.",
+    "image": "https://opengraph.githubassets.com/63a983a00d6dd9aa7ccede38526de26f8652497189a2f742479044cb6f92ed91/MindTheGapps/17.0.0-arm64/releases/tag/MindTheGapps-17.0.0-arm64-20261127_104311",
+    "domain": "github.com",
+    "favicon": "https://www.google.com/s2/favicons?domain=github.com&sz=64"
   }
 }
