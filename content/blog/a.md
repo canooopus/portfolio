@@ -4,8 +4,8 @@ date: "2026-09-14"
 tags: ["Life", "Gadget"]
 ---
 
-最近、**Amazon Fire HD 10（第11世代・2021年モデル / コードネーム `trona`）** を手に入れました。  
-せっかく手に入れたので Fire OS のまま使うのではなく、ブートローダーをアンロックして、素の Android に近いカスタム ROM **「LineageOS 24.0（Android 17 ベース / UNOFFICIAL）」** と Google アプリ群 **「MindTheGApps」** を入れてみることにしました！
+最近、Amazon Fire HD 10（第11世代・2021年モデル ） を手に入れました。  
+せっかく手に入れたので Fire OS のまま使うのではなく、ブートローダーをアンロックして、素の Android に近いカスタム ROM **「LineageOS 24.0（Android 17 ベース ）」** と Google アプリ群 **「MindTheGApps」** を入れてみることにしました！
 
 実際にやってみたところ、タブレット側の操作以上に **Windows PC 側のドライバー構築や PowerShell の制限、ADB/Fastboot の認識まわりで何度もつまずき**、ひとつずつ原因を切り分けながら進めることになりました。
 
@@ -21,7 +21,7 @@ tags: ["Life", "Gadget"]
 
 ---
 
-## 0. 事前に用意するもの・ファイル一式
+## 事前に用意するもの・ファイル一式
 
 まずは Windows PC（Windows 10 / 11 64bit）側に必要なツールとファイルを集めます。  
 ※ **Windows 標準の環境で完結させる手順** です。USB ケーブルは必ず **データ通信対応の USB Type-C ケーブル**（認識が不安定な場合は PC 本体の黒い USB 2.0 ポートや USB-A to Type-C ケーブル推奨）を用意してください。
@@ -54,7 +54,7 @@ tags: ["Life", "Gadget"]
 
 ---
 
-## 1. 一時 root 取得（GhostLock）とブートローダーアンロック（amonet-trona）
+## 一時 root 取得（GhostLock）とブートローダーアンロック（amonet-trona）
 
 まずは Fire OS の制限を外し、カスタムブートローダーとカスタムリカバリ（TWRP）が動く状態にします。
 
@@ -87,8 +87,7 @@ Rooting now -- do not touch the device.
 trona:/ #
 ```
 
-これで **一時的な root 権限（`uid=0`）のシェル取得に成功** です！  
-（※ もし `su` が見つからない場合でも、端末内で root バインドシェルが待機しているため `adb shell -t "nc 127.0.0.1 9999"` で接続できます。また、もし `[-] profile rejected` や `[-] mm solve failed` が出た場合は再試行やビルド／OS 環境の確認が必要です。）
+これで **一時的な root 権限（`uid=0`）のシェル取得に成功** です！
 
 ### ステップ 1-3：amonet でブートローダーをアンロックする
 
@@ -104,20 +103,14 @@ This procedure carries a real chance of bricking the device. You accept that ris
 Waiting for device...
 ```
 
-今回、私の環境で `unlock.bat` を実行したところ、そのまま以下のメッセージが表示されました。
+このあとこのように表示されます
 
 ```text
 Device is in TWRP, it is already unlocked.
 続行するには何かキーを押してください . . .
 ```
 
-実は端末側がすでに TWRP に入り、アンロック済みの状態として認識されていました！（※ もし未アンロック状態から通常通り進んだ場合は、処理完了後に自動で再起動し、`=> HACKED FASTBOOT mode` の表示を経て TWRP が起動します。）
-
-> **💡 覚えておきたいアンロック後のボタン割り当てと TWRP での事前確認**
->
-> - **TWRP へ入る：** 電源接続／起動時に **音量大（Volume Up）** を押し続ける（または `adb reboot recovery`）
-> - **Hacked Fastboot に入る：** 電源接続／起動時に **音量小（Volume Down）** を押し続ける
-> - **すでに古いバージョンの `amonet` でアンロック済みだった場合：** LineageOS 24.0 を使うには **`amonet-trona-v1.2.0.zip` が必須** です。すでに TWRP が起動している場合でも、未適用の可能性があるなら、先に TWRP の **Install** から `amonet-trona-v1.2.0.zip` をフラッシュして最新化しておきましょう。
+これで端末側に TWRP が入り、アンロック済みになりました！
 
 ---
 
