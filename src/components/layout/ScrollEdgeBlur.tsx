@@ -1,9 +1,39 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 // ページ最上端・最下端からこの距離をスクロールする間で帯をフェードさせる
 const FADE_DISTANCE = 80;
+
+// 外側ほど強く、内側ほど弱くなるようにブラーを段階的に重ねる。
+// height は帯全体に対する高さ(%)、fade はマスクが薄くなり始める位置(%)。
+const EDGE_LAYERS = [
+  { blur: 2, height: 100, fade: 70 },
+  { blur: 4, height: 78, fade: 62 },
+  { blur: 8, height: 56, fade: 55 },
+  { blur: 16, height: 34, fade: 48 },
+] as const;
+
+function EdgeLayers() {
+  return (
+    <>
+      {EDGE_LAYERS.map((layer) => (
+        <span
+          key={layer.blur}
+          className="scroll-edge-blur__layer"
+          style={
+            {
+              "--blur": `${layer.blur}px`,
+              "--layer-height": `${layer.height}%`,
+              "--fade": `${layer.fade}%`,
+            } as CSSProperties
+          }
+        />
+      ))}
+      <span className="scroll-edge-blur__veil" />
+    </>
+  );
+}
 
 /**
  * ビューポート上端・下端の固定ブラー帯。
@@ -63,12 +93,16 @@ export default function ScrollEdgeBlur() {
         ref={topRef}
         aria-hidden="true"
         className="scroll-edge-blur scroll-edge-blur--top"
-      />
+      >
+        <EdgeLayers />
+      </div>
       <div
         ref={bottomRef}
         aria-hidden="true"
         className="scroll-edge-blur scroll-edge-blur--bottom"
-      />
+      >
+        <EdgeLayers />
+      </div>
     </>
   );
 }
