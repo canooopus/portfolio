@@ -1,7 +1,7 @@
 ---
 title: "Installing LineageOS on Fire Tablet from Windows"
 date: "2026-12-07"
-tags: ["Life", "Gadget"]
+tags: ["Life", "Things"]
 ---
 
 I recently got my hands on an Amazon Fire HD 10 (11th Gen, 2021 model).
