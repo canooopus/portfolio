@@ -131,22 +131,17 @@ export function parseExternalFields(
 
 const EXTERNAL_SITE_LOGOS: Record<string, string> = {
   zenn: "/images/brand/external/zenn.svg",
-  qiita: "/images/brand/external/qiita.svg",
   note: "/images/brand/external/note.svg",
-  "はてなブログ": "/images/brand/external/hatena-blog.svg",
-  hatena: "/images/brand/external/hatena-blog.svg",
-  "hatena blog": "/images/brand/external/hatena-blog.svg",
-  medium: "/images/brand/external/medium.svg",
-  github: "/images/brand/external/github.svg",
   sizu: "/images/brand/external/sizu.svg",
-  "sizu.me": "/images/brand/external/sizu.svg",
 };
 
 function normalizeExternalSiteName(value: string): string {
   return value.trim().toLowerCase();
 }
 
-export function getExternalSiteLabel(post: Pick<PostMetadata, "externalUrl" | "externalSite">): string | undefined {
+export function getExternalSiteLabel(
+  post: Pick<PostMetadata, "externalUrl" | "externalSite">,
+): string | undefined {
   if (!post.externalUrl) return undefined;
   if (post.externalSite) return post.externalSite;
   try {
@@ -156,7 +151,9 @@ export function getExternalSiteLabel(post: Pick<PostMetadata, "externalUrl" | "e
   }
 }
 
-export function getExternalSiteLogo(post: Pick<PostMetadata, "externalUrl" | "externalSite">): string | undefined {
+export function getExternalSiteLogo(
+  post: Pick<PostMetadata, "externalUrl" | "externalSite">,
+): string | undefined {
   if (!post.externalUrl) return undefined;
   const candidates = [post.externalSite];
   try {
