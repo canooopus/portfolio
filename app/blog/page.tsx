@@ -106,25 +106,23 @@ export default function BlogListPage() {
                             <span className="text-sm sm:text-base font-medium text-neutral-900 line-clamp-2 sm:line-clamp-none sm:truncate">
                               {post.title}
                             </span>
-                            {externalSiteLabel && (
+                            {externalSiteLogo ? (
+                              <span className="inline-flex shrink-0 items-center justify-center">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={externalSiteLogo}
+                                  alt={externalSiteLabel}
+                                  className="h-4 w-4 rounded-[4px] object-contain"
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </span>
+                            ) : externalSiteLabel ? (
                               <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-neutral-200 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-neutral-500 leading-none">
-                                {externalSiteLogo && (
-                                  <>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                    src={externalSiteLogo}
-                                    alt=""
-                                    aria-hidden="true"
-                                    className="h-3 w-3 rounded-[2px] object-contain"
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                  </>
-                                )}
                                 {externalSiteLabel}
                                 <span aria-hidden="true">?</span>
                               </span>
-                            )}
+                            ) : null}
                             {isNew && (
                               <div className="inline-flex items-center gap-1 shrink-0 select-none leading-none pt-0.5 sm:pt-0">
                                 {/* 手書き風矢印（スマホ時は少し小さめにスケール） */}
