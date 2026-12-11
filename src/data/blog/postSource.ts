@@ -20,6 +20,8 @@ export interface PostMetadata {
   title: string;
   date: string;
   tags?: string[];
+  externalUrl?: string;
+  externalSite?: string;
 }
 
 /**
@@ -73,6 +75,70 @@ export function parseTags(
   return tags.length > 0 ? tags : undefined;
 }
 
+function parseExternalUrl(
+  data: Record<string, unknown>,
+  slug: string,
+): string | undefined {
+  const raw = data.externalUrl;
+  if (raw === undefined || raw === null || raw === "") {
+    return undefined;
+  }
+  if (typeof raw !== "string") {
+    throw new Error(`[blog] ${slug}.md: "externalUrl" must be a string`);
+  }
+  const value = raw.trim();
+  if (value === "") {
+    return undefined;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`[blog] ${slug}.md: "externalUrl" must be a valid URL`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`[blog] ${slug}.md: "externalUrl" must be http or https`);
+  }
+  return value;
+}
+
+function parseExternalSite(
+  data: Record<string, unknown>,
+  slug: string,
+): string | undefined {
+  const raw = data.externalSite;
+  if (raw === undefined || raw === null || raw === "") {
+    return undefined;
+  }
+  if (typeof raw !== "string") {
+    throw new Error(`[blog] ${slug}.md: "externalSite" must be a string`);
+  }
+  const value = raw.trim();
+  return value === "" ? undefined : value;
+}
+
+export function parseExternalFields(
+  data: Record<string, unknown>,
+  slug: string,
+): Pick<PostMetadata, "externalUrl" | "externalSite"> {
+  const externalUrl = parseExternalUrl(data, slug);
+  const externalSite = parseExternalSite(data, slug);
+  return {
+    ...(externalUrl ? { externalUrl } : {}),
+    ...(externalSite ? { externalSite } : {}),
+  };
+}
+
+export function getExternalSiteLabel(post: Pick<PostMetadata, "externalUrl" | "externalSite">): string | undefined {
+  if (!post.externalUrl) return undefined;
+  if (post.externalSite) return post.externalSite;
+  try {
+    return new URL(post.externalUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return "External";
+  }
+}
+
 /** メタデータ（title, date）のみを高速に取得（HTMLパースをスキップ） */
 export const getPostMetadata = cache((slug: string): PostMetadata | null => {
   const fullPath = path.join(postsDirectory, `${slug}.md`);
@@ -89,6 +155,7 @@ export const getPostMetadata = cache((slug: string): PostMetadata | null => {
     title: data.title || "No Title",
     date: data.date || "1970-01-01",
     tags: parseTags(data, slug),
+    ...parseExternalFields(data, slug),
   };
 });
 
@@ -113,6 +180,7 @@ export const getRawPostContent = cache(
         title: data.title || "No Title",
         date: data.date || "1970-01-01",
         tags: parseTags(data, slug),
+        ...parseExternalFields(data, slug),
       },
       content,
     };
@@ -138,6 +206,7 @@ export const getSortedPostsData = cache((): PostMetadata[] => {
         title: data.title || "No Title",
         date: data.date || "1970-01-01",
         tags: parseTags(data, slug),
+        ...parseExternalFields(data, slug),
       } as PostMetadata;
     });
 

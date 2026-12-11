@@ -31,11 +31,12 @@ const postsDirectory = path.join(process.cwd(), "content", "blog");
 // Route Handler からは直接 import しないこと。
 export type { PostMetadata } from "./postSource";
 export {
+  getExternalSiteLabel,
   getPostMetadata,
   getRawPostContent,
   getSortedPostsData,
 } from "./postSource";
-import { type PostMetadata, parseTags } from "./postSource";
+import { type PostMetadata, parseExternalFields, parseTags } from "./postSource";
 
 export interface TocItem {
   id: string;
@@ -362,6 +363,7 @@ export const getPostData = cache(async (slug: string): Promise<PostData | null> 
     title: data.title || "No Title",
     date: data.date || "1970-01-01",
     tags: parseTags(data, slug),
+    ...parseExternalFields(data, slug),
     contentHtml,
     hasMermaid,
     toc,

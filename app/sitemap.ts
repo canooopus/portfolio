@@ -7,7 +7,8 @@ import { SITE_URL } from "@/lib/site";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getSortedPostsData();
-  const latestPostDate = posts[0]?.date ? new Date(posts[0].date) : new Date();
+  const localPosts = posts.filter((post) => !post.externalUrl);
+  const latestPostDate = localPosts[0]?.date ? new Date(localPosts[0].date) : posts[0]?.date ? new Date(posts[0].date) : new Date();
   const latestModified = isNaN(latestPostDate.getTime())
     ? new Date()
     : latestPostDate;

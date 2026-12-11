@@ -23,14 +23,18 @@ export async function GET() {
       const raw = getRawPostContent(post.slug);
       const content = raw ? raw.content.trim() : "";
       const tags = post.tags?.length ? `Tags: ${post.tags.join(", ")}\n` : "";
+      const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+      const externalLine = post.externalUrl
+        ? `- External: ${post.externalSite ?? "yes"}\n- External URL: ${post.externalUrl}\n`
+        : "";
 
       return `---
 ## ${post.title}
 
-- URL: ${SITE_URL}/blog/${post.slug}
+- URL: ${url}
 - Published: ${post.date}
-${tags}
-${content}
+${externalLine}${tags}
+${post.externalUrl ? `This post is published externally: ${post.externalUrl}` : content}
 `;
     })
     .join("\n\n");

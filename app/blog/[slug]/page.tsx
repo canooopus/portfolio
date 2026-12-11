@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import {
   getPostData,
@@ -64,10 +64,18 @@ export async function generateMetadata({ params }: PostProps) {
 // 記事詳細ページの本体
 export default async function BlogPostPage({ params }: PostProps) {
   const { slug } = await params;
+  const metadata = getPostMetadata(slug);
+  if (metadata?.externalUrl) {
+    redirect(metadata.externalUrl);
+  }
+
   const post = await getPostData(slug);
 
   if (!post) {
     notFound();
+  }
+  if (post.externalUrl) {
+    redirect(post.externalUrl);
   }
 
   const formatDate = (dateString: string) => {

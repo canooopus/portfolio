@@ -80,7 +80,7 @@ export function blogListStructuredData(posts: PostData[]) {
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: `${SITE_URL}/blog/${post.slug}`,
+      url: post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`,
       datePublished: post.date,
       author: personInline,
     })),

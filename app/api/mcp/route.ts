@@ -148,7 +148,9 @@ export async function POST(request: NextRequest) {
             content: [
               {
                 type: "text",
-                text: post.content,
+                text: post.metadata.externalUrl
+                  ? `This post is published externally.\n\nTitle: ${post.metadata.title}\nURL: ${post.metadata.externalUrl}\n`
+                  : post.content,
               },
             ],
           },

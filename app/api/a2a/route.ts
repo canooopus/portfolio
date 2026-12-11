@@ -76,7 +76,9 @@ export async function POST(request: NextRequest) {
             title: p.title,
             slug: p.slug,
             date: p.date,
-            url: `${SITE_URL}/blog/${p.slug}`,
+            url: p.externalUrl ?? `${SITE_URL}/blog/${p.slug}`,
+            externalUrl: p.externalUrl,
+            externalSite: p.externalSite,
           })),
         },
       });

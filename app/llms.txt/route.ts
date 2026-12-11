@@ -20,7 +20,11 @@ export async function GET() {
   const blogList = posts
     .map((post) => {
       const tags = post.tags?.length ? ` [${post.tags.join(", ")}]` : "";
-      return `- [${post.title}](${SITE_URL}/blog/${post.slug})${tags}: Published on ${post.date}`;
+      const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+      const external = post.externalUrl
+        ? ` (external${post.externalSite ? `, ${post.externalSite}` : ""})`
+        : "";
+      return `- [${post.title}](${url})${tags}: Published on ${post.date}${external}`;
     })
     .join("\n");
 

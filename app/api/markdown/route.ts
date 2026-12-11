@@ -45,7 +45,9 @@ export async function GET(request: NextRequest) {
       .slice(0, 5)
       .map((post) => {
         const tags = post.tags?.length ? ` [${post.tags.join(", ")}]` : "";
-        return `- [${post.title}](${SITE_URL}/blog/${post.slug}) (${post.date})${tags}`;
+        const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+        const external = post.externalUrl ? " (external)" : "";
+        return `- [${post.title}](${url}) (${post.date})${tags}${external}`;
       })
       .join("\n");
 
@@ -87,10 +89,12 @@ ${SOCIAL_LINKS.map((link) => `- [${link.label}](${link.url}): ${link.description
     const list = posts
       .map((post) => {
         const tags = post.tags?.length ? `Tags: ${post.tags.join(", ")}` : "";
-        return `## [${post.title}](${SITE_URL}/blog/${post.slug})
+        const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+        const external = post.externalUrl ? `\n- External: ${post.externalSite ?? "yes"}` : "";
+        return `## [${post.title}](${url})
 
 - Date: ${post.date}
-- URL: ${SITE_URL}/blog/${post.slug}${tags ? `\n- ${tags}` : ""}
+- URL: ${url}${external}${tags ? `\n- ${tags}` : ""}
 `;
       })
       .join("\n");
@@ -124,6 +128,21 @@ ${list || "No posts found."}
     const tags = metadata.tags?.length
       ? `\n- Tags: ${metadata.tags.join(", ")}`
       : "";
+
+    if (metadata.externalUrl) {
+      const markdown = `# ${metadata.title}
+
+- Published: ${metadata.date}
+- URL: ${metadata.externalUrl}
+- Canonical: External post${metadata.externalSite ? ` (${metadata.externalSite})` : ""}${tags}
+
+This post is published externally.
+
+- [Read on ${metadata.externalSite ?? "external site"}](${metadata.externalUrl})
+`;
+
+      return markdownResponse(markdown, markdownHeaders);
+    }
 
     const markdown = `# ${metadata.title}
 
