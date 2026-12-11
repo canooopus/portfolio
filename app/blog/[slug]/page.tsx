@@ -10,6 +10,7 @@ import MermaidScript from "@/components/markdown/MermaidScript";
 import CodeCopyScript from "@/components/markdown/CodeCopyScript";
 import BlogImageModal from "@/components/markdown/BlogImageModal";
 import FootnoteScrollScript from "@/components/markdown/FootnoteScrollScript";
+import TaskListScript from "@/components/markdown/TaskListScript";
 import TagList from "@/components/blog/TagList";
 import TableOfContents from "@/components/blog/TableOfContents";
 import TocRegistration from "@/components/blog/TocRegistration";
@@ -171,6 +172,7 @@ export default async function BlogPostPage({ params }: PostProps) {
             <CodeCopyScript />
             <BlogImageModal />
             <FootnoteScrollScript />
+            <TaskListScript />
           </>
         )}
       </main>

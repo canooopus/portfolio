@@ -483,7 +483,6 @@ body {
         margin-right: 0.5rem;
         vertical-align: middle;
         cursor: pointer;
-        pointer-events: none;
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
@@ -494,6 +493,12 @@ body {
 
         &:checked {
           background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M 12,1.5 C 19.5,1.5 22.5,4.5 22.5,12 C 22.5,19.5 19.5,22.5 12,22.5 C 4.5,22.5 1.5,19.5 1.5,12 C 1.5,4.5 4.5,1.5 12,1.5 Z' fill='%23171717' stroke='%23171717' stroke-width='1.5'/%3E%3Cpath d='M7.5 11.5l3 3 6.5-6.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--color-neutral-400);
+          outline-offset: 2px;
+          border-radius: 0.25rem;
         }
       }
     }
