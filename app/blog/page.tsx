@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getExternalSiteLabel, getSortedPostsData } from "@/data/blog/posts";
+import { getExternalSiteLabel, getExternalSiteLogo, getSortedPostsData } from "@/data/blog/posts";
 import TagList from "@/components/blog/TagList";
 import { Inter } from "next/font/google";
 import { Caveat } from "next/font/google";
@@ -96,24 +96,38 @@ export default function BlogListPage() {
                                     {postsByYear[year].map((post, postIndex) => {
                     const isNew = yearIndex === 0 && postIndex === 0;
                     const externalSiteLabel = getExternalSiteLabel(post);
+                    const externalSiteLogo = getExternalSiteLogo(post);
                     const content = (
                       <>
                         <div className="flex flex-col gap-1.5 min-w-0 pr-4">
-                          {/* ?????? + New??? & ????? */}
+                          {/* 記事タイトル + Newバッジ & 手書き矢印 */}
                           <div className="flex items-start sm:items-center gap-2 min-w-0">
-                            {/* ???? text-sm ?? 2??PC? text-base ?? 1??? */}
+                            {/* スマホは text-sm かつ 2行、PCは text-base かつ 1行省略 */}
                             <span className="text-sm sm:text-base font-medium text-neutral-900 line-clamp-2 sm:line-clamp-none sm:truncate">
                               {post.title}
                             </span>
                             {externalSiteLabel && (
                               <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-neutral-200 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-neutral-500 leading-none">
+                                {externalSiteLogo && (
+                                  <>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                    src={externalSiteLogo}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="h-3 w-3 rounded-[2px] object-contain"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                  </>
+                                )}
                                 {externalSiteLabel}
                                 <span aria-hidden="true">?</span>
                               </span>
                             )}
                             {isNew && (
                               <div className="inline-flex items-center gap-1 shrink-0 select-none leading-none pt-0.5 sm:pt-0">
-                                {/* ??????????????????????? */}
+                                {/* 手書き風矢印（スマホ時は少し小さめにスケール） */}
                                 <svg
                                   className="w-6 h-4 sm:w-7 sm:h-5 text-orange-500 shrink-0 -rotate-6 translate-y-px"
                                   viewBox="0 0 42 20"
@@ -144,7 +158,7 @@ export default function BlogListPage() {
                                   />
                                 </svg>
 
-                                {/* New???????? text-xl?PC?? text-2xl? */}
+                                {/* New文字（スマホ時は text-xl、PC時は text-2xl） */}
                                 <span
                                   className={`inline-flex items-center text-xl sm:text-2xl font-regular text-orange-500 tracking-tight shrink-0 leading-none -translate-y-0.5 ${caveat.className}`}
                                 >
@@ -154,7 +168,7 @@ export default function BlogListPage() {
                             )}
                           </div>
 
-                          {/* ?? */}
+                          {/* タグ */}
                           {post.tags?.length ? (
                             <TagList
                               tags={post.tags}
@@ -163,7 +177,7 @@ export default function BlogListPage() {
                           ) : null}
                         </div>
 
-                        {/* ???????? text-xs ?????????????? */}
+                        {/* 日付（スマホ時は text-xs にしてタイトルを引き立てる） */}
                         <time className="text-xs sm:text-sm text-neutral-400 shrink-0 pt-0.5 sm:pt-0">
                           {formatMonthDay(post.date)}
                         </time>

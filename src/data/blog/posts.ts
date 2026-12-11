@@ -32,6 +32,7 @@ const postsDirectory = path.join(process.cwd(), "content", "blog");
 export type { PostMetadata } from "./postSource";
 export {
   getExternalSiteLabel,
+  getExternalSiteLogo,
   getPostMetadata,
   getRawPostContent,
   getSortedPostsData,

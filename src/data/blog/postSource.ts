@@ -129,6 +129,23 @@ export function parseExternalFields(
   };
 }
 
+const EXTERNAL_SITE_LOGOS: Record<string, string> = {
+  zenn: "/images/brand/external/zenn.svg",
+  qiita: "/images/brand/external/qiita.svg",
+  note: "/images/brand/external/note.svg",
+  "はてなブログ": "/images/brand/external/hatena-blog.svg",
+  hatena: "/images/brand/external/hatena-blog.svg",
+  "hatena blog": "/images/brand/external/hatena-blog.svg",
+  medium: "/images/brand/external/medium.svg",
+  github: "/images/brand/external/github.svg",
+  sizu: "/images/brand/external/sizu.svg",
+  "sizu.me": "/images/brand/external/sizu.svg",
+};
+
+function normalizeExternalSiteName(value: string): string {
+  return value.trim().toLowerCase();
+}
+
 export function getExternalSiteLabel(post: Pick<PostMetadata, "externalUrl" | "externalSite">): string | undefined {
   if (!post.externalUrl) return undefined;
   if (post.externalSite) return post.externalSite;
@@ -137,6 +154,24 @@ export function getExternalSiteLabel(post: Pick<PostMetadata, "externalUrl" | "e
   } catch {
     return "External";
   }
+}
+
+export function getExternalSiteLogo(post: Pick<PostMetadata, "externalUrl" | "externalSite">): string | undefined {
+  if (!post.externalUrl) return undefined;
+  const candidates = [post.externalSite];
+  try {
+    const hostname = new URL(post.externalUrl).hostname.replace(/^www\./, "");
+    candidates.push(hostname, hostname.split(".")[0]);
+  } catch {
+    // ignore invalid URL; label fallback handles display
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const logo = EXTERNAL_SITE_LOGOS[normalizeExternalSiteName(candidate)];
+    if (logo) return logo;
+  }
+  return undefined;
 }
 
 /** メタデータ（title, date）のみを高速に取得（HTMLパースをスキップ） */
