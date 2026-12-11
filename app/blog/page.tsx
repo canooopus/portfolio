@@ -107,12 +107,12 @@ export default function BlogListPage() {
                               {post.title}
                             </span>
                             {externalSiteLogo && (
-                              <span className="inline-flex shrink-0 items-center justify-center">
+                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border border-neutral-200 bg-white p-0.5">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={externalSiteLogo}
                                   alt={externalSiteLabel ?? ""}
-                                  className="h-5 w-5 rounded-[5px] border border-neutral-200 bg-white object-contain"
+                                  className="h-full w-full object-contain"
                                   loading="lazy"
                                   decoding="async"
                                 />
