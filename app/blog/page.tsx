@@ -112,7 +112,7 @@ export default function BlogListPage() {
                                 <img
                                   src={externalSiteLogo}
                                   alt={externalSiteLabel ?? ""}
-                                  className="h-5 w-5 rounded-[5px] object-contain"
+                                  className="h-5 w-5 rounded-[5px] border border-neutral-200 bg-white object-contain"
                                   loading="lazy"
                                   decoding="async"
                                 />
