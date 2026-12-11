@@ -102,27 +102,39 @@ export default function BlogListPage() {
                         <div className="flex flex-col gap-1.5 min-w-0 pr-4">
                           {/* 記事タイトル + Newバッジ & 手書き矢印 */}
                           <div className="flex items-start sm:items-center gap-2 min-w-0">
-                            {/* スマホは text-sm かつ 2行、PCは text-base かつ 1行省略 */}
-                            <span className="text-sm sm:text-base font-medium text-neutral-900 line-clamp-2 sm:line-clamp-none sm:truncate">
-                              {post.title}
-                            </span>
-                            {externalSiteLogo ? (
-                              <span className="inline-flex shrink-0 items-center justify-center">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={externalSiteLogo}
-                                  alt={externalSiteLabel}
-                                  className="h-4 w-4 rounded-[4px] object-contain"
-                                  loading="lazy"
-                                  decoding="async"
-                                />
+                            {/* 外部サイトのファビコン（角丸四角） */}
+                            {externalSiteLogo && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={externalSiteLogo}
+                                alt={externalSiteLabel ?? ""}
+                                className="h-5 w-5 shrink-0 rounded-[5px] object-contain"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            )}
+                            <div className="flex items-start gap-1 min-w-0">
+                              {/* スマホは text-sm かつ 2行、PCは text-base かつ 1行省略 */}
+                              <span className="min-w-0 text-sm sm:text-base font-medium text-neutral-900 line-clamp-2 sm:line-clamp-none sm:truncate">
+                                {post.title}
                               </span>
-                            ) : externalSiteLabel ? (
-                              <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-neutral-200 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-neutral-500 leading-none">
-                                {externalSiteLabel}
-                                <span aria-hidden="true">?</span>
-                              </span>
-                            ) : null}
+                              {/* 外部リンクの矢印 */}
+                              {post.externalUrl && (
+                                <svg
+                                  className="mt-[3px] h-3.5 w-3.5 shrink-0 text-neutral-400 sm:mt-[5px]"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.75"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M7 7h10v10" />
+                                  <path d="M7 17 17 7" />
+                                </svg>
+                              )}
+                            </div>
                             {isNew && (
                               <div className="inline-flex items-center gap-1 shrink-0 select-none leading-none pt-0.5 sm:pt-0">
                                 {/* 手書き風矢印（スマホ時は少し小さめにスケール） */}
@@ -170,7 +182,7 @@ export default function BlogListPage() {
                           {post.tags?.length ? (
                             <TagList
                               tags={post.tags}
-                              className="flex flex-wrap gap-1"
+                              className={`flex flex-wrap gap-1 ${externalSiteLogo ? "ml-7" : ""}`}
                             />
                           ) : null}
                         </div>
@@ -179,6 +191,9 @@ export default function BlogListPage() {
                         <time className="text-xs sm:text-sm text-neutral-400 shrink-0 pt-0.5 sm:pt-0">
                           {formatMonthDay(post.date)}
                         </time>
+                        {post.externalUrl && (
+                          <span className="sr-only">（新しいタブで開く）</span>
+                        )}
                       </>
                     );
 
