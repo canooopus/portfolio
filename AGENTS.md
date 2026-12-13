@@ -67,6 +67,8 @@ Next.js 16 App Router portfolio + Markdown blog (SSG, deployed on Vercel).
 
 `npm install` の `prepare` で `core.hooksPath=.githooks` を設定する（`.githooks/*` は `.gitattributes` で LF 固定。CRLF だと `bad interpreter` になる）。
 
+- CI（`.github/workflows/ci.yml`）で `npm ci` → `lint` → `tsc --noEmit` → `next build` を実行する。画像はダミーの `NEXT_PUBLIC_IMAGE_BASE_URL` で解決し、R2 には触れない。
+
 - `pre-commit` — `optimize-images` → 更新された `image-manifest.json` を自動ステージ → ステージした JS/TS に ESLint、TS があれば `tsc --noEmit`。失敗するとコミット中止。
 - `pre-push` — **全ブランチ**で `images:publish --with-originals`（元画像も `originals/**` にバックアップ。`--prune` は自動化しない）。R2 認証情報が無い / アップロード失敗時は push 中止。
 - `post-merge` / `post-rewrite` / `post-checkout` — manifest か `content/blog/*.md` が変わったら `images:pull`（認証情報が無ければ警告のみ）。

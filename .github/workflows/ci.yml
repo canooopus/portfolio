@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 同じブランチで新しい push があったら古い実行を止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # ビルド時に実画像・R2 へアクセスしないためのダミー値。
+      # 画像は Vercel ではなくローカルで publish する運用のため、CI では不要。
+      NEXT_PUBLIC_SITE_URL: https://example.com
+      NEXT_PUBLIC_IMAGE_BASE_URL: https://images.example.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # Vercel と同じコマンド。OG 画像のフォント読み込みなど、
+      # ビルドでしか落ちない問題を PR の時点で検出する。
+      - name: Build
+        run: npm run build
