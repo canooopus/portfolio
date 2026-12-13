@@ -29,12 +29,17 @@ export function proxy(request: NextRequest) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-markdown-path", pathname);
 
-    return NextResponse.rewrite(url, {
+    const rewrite = NextResponse.rewrite(url, {
       request: { headers: requestHeaders },
     });
+    // 同じ URL が Accept によって HTML / Markdown を返すため、
+    // CDN が取り違えないよう両方の表現で Vary を明示する。
+    rewrite.headers.set("Vary", "Accept, x-markdown-path");
+    return rewrite;
   }
 
   const response = NextResponse.next();
+  response.headers.set("Vary", "Accept, x-markdown-path");
 
   // HTML ページから Markdown 版とサイト要約を発見できるようにする
   const alternateUrl = `${SITE_URL}/api/markdown?path=${encodeURIComponent(pathname)}`;

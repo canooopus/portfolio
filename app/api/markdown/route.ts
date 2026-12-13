@@ -28,30 +28,53 @@ export async function GET(request: NextRequest) {
         ? targetPath.replace(/\/+$/, "")
         : targetPath;
 
-    const markdownHeaders = {
+    const baseHeaders = {
       "Content-Type": "text/markdown; charset=utf-8",
       Vary: "Accept, x-markdown-path",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       "Access-Control-Allow-Origin": "*",
       // HTML 版が canonical。Markdown 版は検索インデックス対象にしない。
       "X-Robots-Tag": "noindex",
+    };
+
+    // `path` はクエリ / ヘッダから来る外部入力なので、Link ヘッダや本文に
+    // そのまま反映しない。既知の HTML ルートと同じ文字種だけ許可する。
+    const isSafePath =
+      normalizedPath.startsWith("/") &&
+      !normalizedPath.includes("//") &&
+      /^\/[A-Za-z0-9/_-]*$/.test(normalizedPath);
+
+    if (!isSafePath) {
+      return markdownResponse(
+        `# 404 — Page Not Found
+
+The requested path is not available on ${SITE_URL}.
+`,
+        { ...baseHeaders, "Cache-Control": "no-store" },
+        404,
+      );
+    }
+
+    const markdownHeaders = {
+      ...baseHeaders,
+      // HTML 版が canonical。Markdown 版は検索インデックス対象にしない。
       Link: `<${SITE_URL}${normalizedPath}>; rel="canonical"`,
     };
 
-  // 1. トップページ
-  if (normalizedPath === "" || normalizedPath === "/") {
-    const posts = getSortedPostsData();
-    const blogList = posts
-      .slice(0, 5)
-      .map((post) => {
-        const tags = post.tags?.length ? ` [${post.tags.join(", ")}]` : "";
-        const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
-        const external = post.externalUrl ? " (external)" : "";
-        return `- [${post.title}](${url}) (${post.date})${tags}${external}`;
-      })
-      .join("\n");
+    // 1. トップページ
+    if (normalizedPath === "" || normalizedPath === "/") {
+      const posts = getSortedPostsData();
+      const blogList = posts
+        .slice(0, 5)
+        .map((post) => {
+          const tags = post.tags?.length ? ` [${post.tags.join(", ")}]` : "";
+          const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+          const external = post.externalUrl ? " (external)" : "";
+          return `- [${post.title}](${url}) (${post.date})${tags}${external}`;
+        })
+        .join("\n");
 
-    const content = `# ${SITE_NAME}
+      const content = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
 
@@ -80,57 +103,59 @@ ${SOCIAL_LINKS.map((link) => `- [${link.label}](${link.url}): ${link.description
 - Contact: ${SITE_AUTHOR.contact}
 `;
 
-    return markdownResponse(content, markdownHeaders);
-  }
+      return markdownResponse(content, markdownHeaders);
+    }
 
-  // 2. ブログ一覧
-  if (normalizedPath === "/blog") {
-    const posts = getSortedPostsData();
-    const list = posts
-      .map((post) => {
-        const tags = post.tags?.length ? `Tags: ${post.tags.join(", ")}` : "";
-        const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
-        const external = post.externalUrl ? `\n- External: ${post.externalSite ?? "yes"}` : "";
-        return `## [${post.title}](${url})
+    // 2. ブログ一覧
+    if (normalizedPath === "/blog") {
+      const posts = getSortedPostsData();
+      const list = posts
+        .map((post) => {
+          const tags = post.tags?.length ? `Tags: ${post.tags.join(", ")}` : "";
+          const url = post.externalUrl ?? `${SITE_URL}/blog/${post.slug}`;
+          const external = post.externalUrl
+            ? `\n- External: ${post.externalSite ?? "yes"}`
+            : "";
+          return `## [${post.title}](${url})
 
 - Date: ${post.date}
 - URL: ${url}${external}${tags ? `\n- ${tags}` : ""}
 `;
-      })
-      .join("\n");
+        })
+        .join("\n");
 
-    const content = `# Blog — ${SITE_NAME}
+      const content = `# Blog — ${SITE_NAME}
 
 Technical articles, architecture breakdowns, and personal notes.
 
 ${list || "No posts found."}
 `;
 
-    return markdownResponse(content, markdownHeaders);
-  }
-
-  // 3. ブログ個別記事
-  if (normalizedPath.startsWith("/blog/")) {
-    const slug = normalizedPath.slice("/blog/".length);
-
-    // パストラバーサル防止（slug は英数字・ハイフン・アンダースコアのみ）
-    if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
-      return notFoundMarkdown(targetPath, markdownHeaders);
+      return markdownResponse(content, markdownHeaders);
     }
 
-    const post = getRawPostContent(slug);
+    // 3. ブログ個別記事
+    if (normalizedPath.startsWith("/blog/")) {
+      const slug = normalizedPath.slice("/blog/".length);
 
-    if (!post) {
-      return notFoundMarkdown(targetPath, markdownHeaders);
-    }
+      // パストラバーサル防止（slug は英数字・ハイフン・アンダースコアのみ）
+      if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
+        return notFoundMarkdown(normalizedPath, markdownHeaders);
+      }
 
-    const { metadata, content } = post;
-    const tags = metadata.tags?.length
-      ? `\n- Tags: ${metadata.tags.join(", ")}`
-      : "";
+      const post = getRawPostContent(slug);
 
-    if (metadata.externalUrl) {
-      const markdown = `# ${metadata.title}
+      if (!post) {
+        return notFoundMarkdown(normalizedPath, markdownHeaders);
+      }
+
+      const { metadata, content } = post;
+      const tags = metadata.tags?.length
+        ? `\n- Tags: ${metadata.tags.join(", ")}`
+        : "";
+
+      if (metadata.externalUrl) {
+        const markdown = `# ${metadata.title}
 
 - Published: ${metadata.date}
 - URL: ${metadata.externalUrl}
@@ -141,10 +166,10 @@ This post is published externally.
 - [Read on ${metadata.externalSite ?? "external site"}](${metadata.externalUrl})
 `;
 
-      return markdownResponse(markdown, markdownHeaders);
-    }
+        return markdownResponse(markdown, markdownHeaders);
+      }
 
-    const markdown = `# ${metadata.title}
+      const markdown = `# ${metadata.title}
 
 - Published: ${metadata.date}
 - URL: ${SITE_URL}/blog/${slug}${tags}
@@ -154,32 +179,32 @@ This post is published externally.
 ${content.trim()}
 `;
 
-    return markdownResponse(markdown, markdownHeaders);
-  }
+      return markdownResponse(markdown, markdownHeaders);
+    }
 
-  // 4. 写真ギャラリー
-  if (normalizedPath === "/photography") {
-    const photos = photographyItems
-      .map(
-        (photo) =>
-          `### ${photo.title}${photo.date ? ` (${photo.date})` : ""}
+    // 4. 写真ギャラリー
+    if (normalizedPath === "/photography") {
+      const photos = photographyItems
+        .map(
+          (photo) =>
+            `### ${photo.title}${photo.date ? ` (${photo.date})` : ""}
 
 - Description: ${photo.description}
 `,
-      )
-      .join("\n");
+        )
+        .join("\n");
 
-    const content = `# Photography — ${SITE_NAME}
+      const content = `# Photography — ${SITE_NAME}
 
 A collection of photographs captured by ${SITE_AUTHOR.name}.
 
 ${photos || "No photographs yet."}
 `;
 
-    return markdownResponse(content, markdownHeaders);
-  }
+      return markdownResponse(content, markdownHeaders);
+    }
 
-  return notFoundMarkdown(targetPath, markdownHeaders);
+    return notFoundMarkdown(normalizedPath, markdownHeaders);
   } catch (error) {
     console.error("Markdown negotiation error:", error);
     return new Response(
@@ -191,6 +216,9 @@ An error occurred while generating the Markdown representation.
         status: 500,
         headers: {
           "Content-Type": "text/markdown; charset=utf-8",
+          Vary: "Accept, x-markdown-path",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex",
         },
       },
     );
