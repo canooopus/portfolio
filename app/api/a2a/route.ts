@@ -1,6 +1,10 @@
 import { type NextRequest } from "next/server";
 import { BOND_PROJECT, SITE_AUTHOR, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getSortedPostsData } from "@/data/blog/postSource";
+import {
+  readJsonBody,
+  RequestBodyTooLargeError,
+} from "@/lib/readJsonBody";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +31,31 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  return withCors(await handlePost(request));
+}
+
+export async function OPTIONS() {
+  return withCors(new Response(null, { status: 204 }));
+}
+
+function withCors(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", "*");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+async function handlePost(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = (await readJsonBody(request)) as {
+      id?: unknown;
+      method?: string;
+    } | null;
     const id = body?.id ?? null;
     const method = body?.method;
 
@@ -89,7 +116,18 @@ export async function POST(request: NextRequest) {
       id,
       error: { code: -32601, message: `Method not found: ${method}` },
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return Response.json(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32600, message: "Request body too large" },
+        },
+        { status: 413 },
+      );
+    }
+
     return Response.json(
       {
         jsonrpc: "2.0",
