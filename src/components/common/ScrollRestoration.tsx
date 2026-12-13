@@ -7,6 +7,13 @@ export default function ScrollRestoration() {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
+
+    // ハッシュ付き URL（#section）はブラウザのアンカージャンプを優先する。
+    // ここで scrollTo(0, 0) すると目次リンクの直リンクが壊れる。
+    if (window.location.hash) {
+      return;
+    }
+
     window.scrollTo(0, 0);
   }, []);
 
