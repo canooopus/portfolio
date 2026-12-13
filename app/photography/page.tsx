@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { Caveat, Inter } from "next/font/google";
 import { PhotographyGallery } from "@/components/photography";
 import { JsonLd } from "@/components/common";
 import { photographyStructuredData } from "@/lib/structuredData";
-
-const inter = Inter({ subsets: ["latin"] });
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+import { caveat, inter } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Photography",

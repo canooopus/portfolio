@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { useMenu } from "@/context/MenuContext";
-
-const inter = Inter({ subsets: ["latin"], weight: "400" });
+import { inter } from "@/lib/fonts";
 
 export default function Footer() {
   const { isReady, showFooter } = useMenu(); // showFooter を取得

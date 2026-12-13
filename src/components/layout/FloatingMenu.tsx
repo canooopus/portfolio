@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Inter } from "next/font/google";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMenu } from "@/context/MenuContext";
@@ -12,8 +11,7 @@ import {
   useActiveTocItem,
   useRevealActiveTocItem,
 } from "@/hooks/useActiveTocItem";
-
-const inter = Inter({ subsets: ["latin"], weight: "400" });
+import { inter } from "@/lib/fonts";
 
 // 目次パネルの最小幅（メニューパネルと同じ幅）
 const MIN_CONTENTS_WIDTH = 160;

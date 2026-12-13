@@ -1,16 +1,12 @@
-import { Nova_Mono, Caveat } from "next/font/google";
+import { Nova_Mono } from "next/font/google";
 import { PortfolioContainer } from "@/components/portfolio";
 import { JsonLd } from "@/components/common";
 import { homeStructuredData } from "@/lib/structuredData";
+import { caveat } from "@/lib/fonts";
 
 export type { GalleryItem } from "@/data/portfolio/types";
 
 const novaMono = Nova_Mono({
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const caveat = Caveat({
   subsets: ["latin"],
   weight: "400",
 });

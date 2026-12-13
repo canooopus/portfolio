@@ -5,7 +5,7 @@ import {
   getSortedPostsData,
   getPostMetadata,
 } from "@/data/blog/posts";
-import { Inter } from "next/font/google";
+import { inter } from "@/lib/fonts";
 import MermaidScript from "@/components/markdown/MermaidScript";
 import CodeCopyScript from "@/components/markdown/CodeCopyScript";
 import BlogImageModal from "@/components/markdown/BlogImageModal";
@@ -16,9 +16,6 @@ import TableOfContents from "@/components/blog/TableOfContents";
 import TocRegistration from "@/components/blog/TocRegistration";
 import { JsonLd } from "@/components/common";
 import { blogPostStructuredData } from "@/lib/structuredData";
-
-// 1. weightの指定を外すことで、太字（Bold）が正しく適用されるようにします
-const inter = Inter({ subsets: ["latin"] });
 
 interface PostProps {
   params: Promise<{ slug: string }>;

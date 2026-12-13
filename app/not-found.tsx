@@ -2,13 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Caveat } from "next/font/google";
 import { useMenu } from "@/context/MenuContext";
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
+import { caveat } from "@/lib/fonts";
 
 // マーカーのスタイル定義
 const markerStyle: React.CSSProperties = {

@@ -1,13 +1,9 @@
 import Link from "next/link";
 import { getExternalSiteLabel, getExternalSiteLogo, getSortedPostsData } from "@/data/blog/posts";
 import TagList from "@/components/blog/TagList";
-import { Inter } from "next/font/google";
-import { Caveat } from "next/font/google";
 import { JsonLd } from "@/components/common";
 import { blogListStructuredData } from "@/lib/structuredData";
-
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"] });
-const caveat = Caveat({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+import { caveat, inter } from "@/lib/fonts";
 
 export const metadata = {
   title: "Blog",
