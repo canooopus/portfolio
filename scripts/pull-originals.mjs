@@ -88,7 +88,18 @@ async function download(r2, key, destPath) {
 
   const buffer = Buffer.from(await response.arrayBuffer());
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
-  fs.writeFileSync(destPath, buffer);
+
+  // 中断やディスク不足で壊れたファイルを「取得済み」と誤判定しないよう、
+  // tmp に書いてから rename する。
+  const tmpPath = `${destPath}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, buffer);
+    fs.renameSync(tmpPath, destPath);
+  } catch (err) {
+    fs.rmSync(tmpPath, { force: true });
+    throw err;
+  }
+
   return buffer.length;
 }
 
