@@ -2,6 +2,15 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// 画像は Cloudflare R2（Worker）から配信する。Vercel には optimized/ が
+// 存在しないため、配信先が未設定のままデプロイすると全画像が 404 になる。
+// 気付けるよう本番ビルドだけ早期に失敗させる。
+if (process.env.VERCEL && !process.env.NEXT_PUBLIC_IMAGE_BASE_URL) {
+  throw new Error(
+    "NEXT_PUBLIC_IMAGE_BASE_URL is not set. Set the Cloudflare Worker URL in the Vercel project settings.",
+  );
+}
+
 /**
  * CSP。Next.js のインライン script / style と Vercel Analytics を許可しつつ、
  * 外部オリジンは画像（Cloudflare R2 / Worker など）に限定する。
