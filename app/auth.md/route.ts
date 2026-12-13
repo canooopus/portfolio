@@ -53,7 +53,7 @@ This site is a public, read-only resource. No account registration, credential i
 - **Politeness Delay**: We recommend a crawl delay of 1-2 seconds between requests.
 - **Cache Respect**: Please respect HTTP Cache-Control headers (\`max-age=3600\`).
 - **User-Agent**: Please send an informative User-Agent identifying your agent or bot.
-- **Content-Signal**: AI preferences are declared in \`/robots.txt\` (\`ai-train=no, search=yes, ai-input=no\`).
+- **Content-Signal**: AI preferences are declared in \`/robots.txt\` (\`ai-train=no, search=yes, ai-input=yes\`).
 
 ## Agent Registration & Developer Contact
 
