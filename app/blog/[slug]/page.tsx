@@ -74,9 +74,6 @@ export default async function BlogPostPage({ params }: PostProps) {
   if (!post) {
     notFound();
   }
-  if (post.externalUrl) {
-    redirect(post.externalUrl);
-  }
 
   const formatDate = (dateString: string) => {
     try {
