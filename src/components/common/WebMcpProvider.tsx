@@ -154,6 +154,7 @@ export function WebMcpProvider() {
       tooldescription="Search technical blog articles and portfolio content by keyword"
       className="sr-only"
       aria-hidden="true"
+      inert
     >
       <input
         type="text"
@@ -161,8 +162,11 @@ export function WebMcpProvider() {
         toolparamdescription="Search keyword to find relevant blog articles and projects"
         placeholder="Search posts..."
         defaultValue=""
+        tabIndex={-1}
       />
-      <button type="submit">Search</button>
+      <button type="submit" tabIndex={-1}>
+        Search
+      </button>
     </form>
   );
 }

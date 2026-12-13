@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 interface SelectedImage {
   src: string;
@@ -17,22 +18,16 @@ export default function BlogImageModal() {
   );
   const mounted = useIsMounted();
   const { unlockScroll } = useScrollLock(Boolean(selectedImage));
+  const close = useCallback(() => setSelectedImage(null), []);
+  const { containerRef, restoreFocus } = useDialogFocus(
+    Boolean(selectedImage),
+    close
+  );
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelectedImage(null);
-      }
-    };
-
-    if (selectedImage) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedImage]);
+  const handleExitComplete = () => {
+    unlockScroll();
+    restoreFocus();
+  };
 
   useEffect(() => {
     const handleImageClick = (e: MouseEvent) => {
@@ -83,7 +78,7 @@ export default function BlogImageModal() {
 
   return createPortal(
     // onExitComplete でフェードアウト完了後にスクロールバーを元に戻す（閉じる際のカクつき防止）
-    <AnimatePresence onExitComplete={unlockScroll}>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {selectedImage && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -94,15 +89,17 @@ export default function BlogImageModal() {
           aria-modal="true"
           aria-label={selectedImage.alt || "Image preview"}
           className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-md p-4 md:p-8 cursor-zoom-out select-none"
-          onClick={() => setSelectedImage(null)}
+          onClick={close}
         >
           <motion.div
+            ref={containerRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ type: "spring", damping: 26, stiffness: 320 }}
-            className="relative max-w-5xl w-auto flex flex-col items-center cursor-zoom-out"
-            onClick={() => setSelectedImage(null)}
+            className="relative max-w-5xl w-auto flex flex-col items-center cursor-zoom-out outline-none"
+            onClick={close}
           >
             {/* 拡大前と同じ角丸・ボーダー・シャドウスタイルのまま拡大 */}
             <img
@@ -113,7 +110,7 @@ export default function BlogImageModal() {
 
             {/* Close ボタン */}
             <button
-              onClick={() => setSelectedImage(null)}
+              onClick={close}
               className="mt-6 px-6 py-1.5 bg-[#E5E7EB] hover:bg-[#D1D5DB] text-[#4B5563] rounded-full transition-all duration-200 text-sm font-medium cursor-pointer active:scale-95"
             >
               Close

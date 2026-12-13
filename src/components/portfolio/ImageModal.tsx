@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GalleryItem } from "@/data/portfolio/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 interface ImageModalProps {
   selectedItem: GalleryItem | null;
@@ -21,26 +22,28 @@ export function ImageModal({
 }: ImageModalProps) {
   const mounted = useIsMounted();
   const { unlockScroll } = useScrollLock(Boolean(selectedItem));
+  const { containerRef, restoreFocus } = useDialogFocus(
+    Boolean(selectedItem),
+    onClose
+  );
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-
-    if (selectedItem) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      // モーダルがアンマウントされた場合もフォーカスを戻す
+      restoreFocus();
     };
-  }, [selectedItem, onClose]);
+  }, [restoreFocus]);
+
+  const handleExitComplete = () => {
+    unlockScroll();
+    restoreFocus();
+  };
 
   if (!mounted) return null;
 
   return createPortal(
     // onExitComplete でフェードアウト完了後にスクロールバーとガターを復元
-    <AnimatePresence onExitComplete={unlockScroll}>
+    <AnimatePresence onExitComplete={handleExitComplete}>
       {selectedItem && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -54,11 +57,13 @@ export function ImageModal({
           onClick={onClose}
         >
           <motion.div
+            ref={containerRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative max-w-xl w-full flex flex-col items-center"
+            className="relative max-w-xl w-full flex flex-col items-center outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 画像ボックス */}
