@@ -15,6 +15,33 @@ import matter from "gray-matter";
 
 const postsDirectory = path.join(process.cwd(), "content", "blog");
 
+/** slug は URL に使える英数字・ハイフン・アンダースコアのみ許可する */
+const SLUG_PATTERN = /^[a-zA-Z0-9_-]+$/;
+
+export function isValidSlug(slug: string): boolean {
+  return SLUG_PATTERN.test(slug);
+}
+
+/**
+ * slug から記事ファイルの絶対パスを解決する。
+ * 不正な slug（`..` やパス区切りを含むもの）は null を返し、
+ * `content/blog` の外を読み出せないようにする。
+ */
+export function resolvePostPath(slug: string): string | null {
+  if (!isValidSlug(slug)) {
+    return null;
+  }
+
+  const fullPath = path.join(postsDirectory, `${slug}.md`);
+  const relative = path.relative(postsDirectory, fullPath);
+
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    return null;
+  }
+
+  return fullPath;
+}
+
 export interface PostMetadata {
   slug: string;
   title: string;
@@ -173,9 +200,9 @@ export function getExternalSiteLogo(
 
 /** メタデータ（title, date）のみを高速に取得（HTMLパースをスキップ） */
 export const getPostMetadata = cache((slug: string): PostMetadata | null => {
-  const fullPath = path.join(postsDirectory, `${slug}.md`);
+  const fullPath = resolvePostPath(slug);
 
-  if (!fs.existsSync(fullPath)) {
+  if (!fullPath || !fs.existsSync(fullPath)) {
     return null;
   }
 
@@ -197,9 +224,9 @@ export const getPostMetadata = cache((slug: string): PostMetadata | null => {
  */
 export const getRawPostContent = cache(
   (slug: string): { metadata: PostMetadata; content: string } | null => {
-    const fullPath = path.join(postsDirectory, `${slug}.md`);
+    const fullPath = resolvePostPath(slug);
 
-    if (!fs.existsSync(fullPath)) {
+    if (!fullPath || !fs.existsSync(fullPath)) {
       return null;
     }
 

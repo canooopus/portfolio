@@ -1,5 +1,4 @@
 import fs from "fs";
-import path from "path";
 import { cache } from "react";
 import type { Root as HastRoot, RootContent as HastNode } from "hast";
 import type { Root as MdastRoot, RootContent as MdastNode } from "mdast";
@@ -24,8 +23,6 @@ import {
 } from "@/lib/imageVariants";
 import { getOgpData, OgpData } from "./ogp";
 
-const postsDirectory = path.join(process.cwd(), "content", "blog");
-
 // メタデータ・本文だけを扱う軽量実装は postSource.ts に分離している。
 // このファイルは rehype-mermaid（playwright）など重い依存を含むため、
 // Route Handler からは直接 import しないこと。
@@ -37,7 +34,12 @@ export {
   getRawPostContent,
   getSortedPostsData,
 } from "./postSource";
-import { type PostMetadata, parseExternalFields, parseTags } from "./postSource";
+import {
+  type PostMetadata,
+  parseExternalFields,
+  parseTags,
+  resolvePostPath,
+} from "./postSource";
 
 export interface TocItem {
   id: string;
@@ -321,9 +323,9 @@ function remarkOgpCard() {
 }
 
 export const getPostData = cache(async (slug: string): Promise<PostData | null> => {
-  const fullPath = path.join(postsDirectory, `${slug}.md`);
+  const fullPath = resolvePostPath(slug);
 
-  if (!fs.existsSync(fullPath)) {
+  if (!fullPath || !fs.existsSync(fullPath)) {
     return null;
   }
 
