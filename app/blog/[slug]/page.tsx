@@ -148,7 +148,7 @@ export default async function BlogPostPage({ params }: PostProps) {
       {hasToc && <TocRegistration items={toc} />}
 
       {/* 目次が非表示のときは上部の余白を広めに取る */}
-      <main
+      <div
         className={`max-w-2xl mx-auto px-6 pb-20 selection:bg-blue-100 animate-fade-up pt-32 ${
           hasToc ? "min-[1080px]:pt-24" : ""
         }`}
@@ -183,7 +183,7 @@ export default async function BlogPostPage({ params }: PostProps) {
             <TaskListScript />
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

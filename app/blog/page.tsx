@@ -63,7 +63,7 @@ export default function BlogListPage() {
         }
       `}</style>
 
-      <main className="max-w-2xl mx-auto px-6 pt-24 pb-24 selection:bg-blue-100 animate-fade-up">
+      <div className="max-w-2xl mx-auto px-6 pt-24 pb-24 selection:bg-blue-100 animate-fade-up">
         {/* ブログのヘッダーセクション */}
         <header className="mb-14">
           <h1
@@ -207,7 +207,7 @@ export default function BlogListPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

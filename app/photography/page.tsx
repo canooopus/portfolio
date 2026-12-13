@@ -21,7 +21,7 @@ export default function PhotographyPage() {
       className={`min-h-screen w-full overflow-x-clip bg-white ${inter.className}`}
     >
       <JsonLd data={photographyStructuredData()} />
-      <main className="mx-auto w-full max-w-4xl animate-fade-up px-6 pt-24 pb-24 selection:bg-blue-100 md:pt-32">
+      <div className="mx-auto w-full max-w-4xl animate-fade-up px-6 pt-24 pb-24 selection:bg-blue-100 md:pt-32">
         <header className="mb-14">
           <h1
             className={`text-3xl font-medium tracking-tight text-neutral-900 ${caveat.className}`}
@@ -35,7 +35,7 @@ export default function PhotographyPage() {
         </header>
 
         <PhotographyGallery caveatClass={caveat.className} />
-      </main>
+      </div>
     </div>
   );
 }
