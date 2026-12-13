@@ -61,18 +61,46 @@ function getAllImageFiles(dir, fileList = []) {
 }
 
 /**
+ * ディレクトリ内に指定ベース名の元画像があるか。
+ * 拡張子（jpg / jpeg / png / webp）と大文字小文字を無視して比較する。
+ */
+function originalExistsInDir(dir, baseName) {
+  if (!fs.existsSync(dir)) return false;
+
+  const target = baseName.toLowerCase();
+  return fs.readdirSync(dir).some((name) => {
+    const ext = path.extname(name).toLowerCase();
+    if (!EXTENSIONS.includes(ext)) return false;
+    return path.basename(name, path.extname(name)).toLowerCase() === target;
+  });
+}
+
+/** 最適化 manifest のキー（例: `blog/foo/a.jpg`）に対応する元画像がローカルにあるか */
+function originalExistsForKey(relativePath) {
+  const normalized = relativePath.split("/").join(path.sep);
+  const dir = path.dirname(path.join(BASE_IMAGE_DIR, normalized));
+  const baseName = path.basename(relativePath, path.extname(relativePath));
+  return originalExistsInDir(dir, baseName);
+}
+
+/**
  * 元画像が削除された不要な WebP ファイルや空フォルダをクリーンアップ
+ *
+ * 元画像はローカルのみ（Git 管理外）なので、部分的なクローンで実行すると
+ * 「ローカルに無い = 削除された」と誤判定し、他マシンぶんの optimized を
+ * 消してしまう。そのため通常の最適化では呼ばず、`--cleanup` 指定時のみ実行する。
  */
 export function cleanupOrphanOptimizedFiles(dir = OUTPUT_DIR) {
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(dir)) return 0;
 
+  let removed = 0;
   const entries = fs.readdirSync(dir, { withFileTypes: true });
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
 
     if (entry.isDirectory()) {
-      cleanupOrphanOptimizedFiles(fullPath);
+      removed += cleanupOrphanOptimizedFiles(fullPath);
       // サブディレクトリ内を削除した結果、空になったらフォルダも削除
       if (fs.existsSync(fullPath) && fs.readdirSync(fullPath).length === 0) {
         fs.rmdirSync(fullPath);
@@ -88,21 +116,16 @@ export function cleanupOrphanOptimizedFiles(dir = OUTPUT_DIR) {
           : BASE_IMAGE_DIR;
 
         // 元画像が存在するか確認
-        // （大文字拡張子のファイルでも一致するよう、ファイル名を小文字化して比較する）
-        const sourceFileNames = fs.existsSync(originalDir)
-          ? fs.readdirSync(originalDir).map((name) => name.toLowerCase())
-          : [];
-        const originalExists = EXTENSIONS.some((ext) =>
-          sourceFileNames.includes(`${baseName}${ext}`.toLowerCase())
-        );
-
-        if (!originalExists) {
+        if (!originalExistsInDir(originalDir, baseName)) {
           fs.unlinkSync(fullPath);
+          removed++;
           console.log(`🗑️  [Clean] 最適化ファイルを削除: ${path.relative(".", fullPath)}`);
         }
       }
     }
   }
+
+  return removed;
 }
 
 /**
@@ -132,7 +155,12 @@ function writeImageManifest(manifest) {
   }
 
   fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
-  fs.writeFileSync(MANIFEST_PATH, content);
+
+  // 直接上書きすると、中断や並行実行で manifest が壊れる。
+  // 同一ディレクトリの tmp に書いてから rename する（同一ファイルシステム内で原子的）。
+  const tmpPath = `${MANIFEST_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, content);
+  fs.renameSync(tmpPath, MANIFEST_PATH);
   console.log(
     `📝 [Manifest] 実寸を書き出し: ${MANIFEST_PATH} (${Object.keys(sorted).length} images)`
   );
@@ -147,19 +175,24 @@ function writeImageManifest(manifest) {
 function readImageManifest() {
   if (!fs.existsSync(MANIFEST_PATH)) return {};
   try {
-    return JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
-  } catch {
-    console.warn(
-      `⚠️  ${MANIFEST_PATH} を読み込めませんでした。新規に作り直します。`
+    const parsed = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("JSON のルートがオブジェクトではありません");
+    }
+    return parsed;
+  } catch (err) {
+    // 壊れた manifest を空で上書きすると、`images:publish --prune` が
+    // R2 上の正常な画像を削除してしまう。復旧は手動に任せて中断する。
+    throw new Error(
+      `${MANIFEST_PATH} を読み込めませんでした。破損している可能性があります: ${err.message}`
     );
-    return {};
   }
 }
 
 /**
  * 画像最適化メイン処理
  */
-export async function optimizeImages({ allowEmpty = false } = {}) {
+export async function optimizeImages({ allowEmpty = false, cleanup = false } = {}) {
   // 1. ブログ画像用フォルダを md ファイルと同期
   syncBlogFolders();
 
@@ -180,13 +213,30 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
   }
 
   // 2. 元画像が削除された WebP をクリーンアップ
-  cleanupOrphanOptimizedFiles();
+  //    部分クローンで他マシンぶんの optimized を消さないよう、明示指定時のみ実行する。
+  const shouldCleanup = cleanup || allowEmpty;
+  if (shouldCleanup) {
+    const removed = cleanupOrphanOptimizedFiles();
+    if (removed > 0) {
+      console.log(`🧹 [Clean] 不要な最適化ファイルを ${removed} 件削除しました`);
+    }
+  }
 
   console.log("🚀 Starting image optimization with sharp...");
   let processedCount = 0;
   // ローカルに無い画像のエントリを保持するため、既存 manifest を引き継ぐ。
   // --allow-empty は「すべての画像を意図的に消した」ときの明示フラグ。
-  const manifest = allowEmpty ? {} : readImageManifest();
+  const previousManifest = allowEmpty ? {} : readImageManifest();
+  const manifest = { ...previousManifest };
+
+  // 明示的にクリーンアップしたときだけ、元画像が消えたエントリも manifest から落とす
+  if (cleanup && !allowEmpty) {
+    for (const key of Object.keys(manifest)) {
+      if (!originalExistsForKey(key)) {
+        delete manifest[key];
+      }
+    }
+  }
 
   for (const inputPath of imageFiles) {
     // ファイル名からは元の拡張子で取り除く
@@ -211,6 +261,18 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
     const originalStat = fs.statSync(inputPath);
     const originalSize = originalStat.size;
 
+    // 元画像の実寸と EXIF 回転を先に読む。
+    // sharp の autoOrient は既定で無効なので、`.rotate()` を明示しないと
+    // スマホ写真が横向きのまま出力される（manifest の縦横も食い違う）。
+    const metadata = await sharp(inputPath).metadata();
+    const orientation = metadata.orientation;
+    const needsOrientation =
+      typeof orientation === "number" && orientation >= 2;
+    const swapsAxes = typeof orientation === "number" && orientation >= 5;
+    const orientedWidth = swapsAxes ? metadata.height : metadata.width;
+    const orientedHeight = swapsAxes ? metadata.width : metadata.height;
+    const previousEntry = previousManifest[relativeImagePath];
+
     // 既に各サイズの最適化ファイルが存在し、更新日時が元画像以降ならスキップ（高速化）
     let needOptimization = false;
     for (const size of SIZES) {
@@ -226,9 +288,10 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
       }
     }
 
-    let sourceWidth;
-    let sourceHeight;
-    let orientation;
+    // EXIF 回転を適用する前に生成した画像は、向きを直すため作り直す
+    if (needsOrientation && previousEntry?.orientationApplied !== true) {
+      needOptimization = true;
+    }
 
     if (needOptimization) {
       console.log(
@@ -239,18 +302,13 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
         ).toFixed(2)} MB)`
       );
 
-      const image = sharp(inputPath);
-      const metadata = await image.metadata();
-      sourceWidth = metadata.width;
-      sourceHeight = metadata.height;
-      orientation = metadata.orientation;
-
       for (const size of SIZES) {
-        const targetWidth = Math.min(size.width, metadata.width || size.width);
+        const targetWidth = Math.min(size.width, orientedWidth || size.width);
         const outputFileName = `${baseName}-${size.name}.webp`;
         const outputPath = path.join(targetOutputDir, outputFileName);
 
         await sharp(inputPath)
+          .rotate()
           .resize({ width: targetWidth, withoutEnlargement: true })
           .webp({ quality: size.quality, effort: 4 })
           .toFile(outputPath);
@@ -264,36 +322,28 @@ export async function optimizeImages({ allowEmpty = false } = {}) {
       }
 
       processedCount++;
-    } else {
-      // 生成済みでも実寸を記録するために元画像のサイズだけ取得
-      const metadata = await sharp(inputPath).metadata();
-      sourceWidth = metadata.width;
-      sourceHeight = metadata.height;
-      orientation = metadata.orientation;
     }
 
     // 元画像の実寸（EXIF 回転を適用した縦横）を記録する。
     // `<img>` の width / height 属性に使い、lazy 読み込み時のレイアウトシフトを防ぐ。
-    const rotated = typeof orientation === "number" && orientation >= 5;
-    const originalWidth = rotated ? sourceHeight : sourceWidth;
-    const originalHeight = rotated ? sourceWidth : sourceHeight;
-
-    // withoutEnlargement により元画像より大きくはならないため、実寸を記録する
     manifest[relativeImagePath] = {
-      ...(originalWidth && originalHeight
-        ? { width: originalWidth, height: originalHeight }
+      ...(needsOrientation ? { orientationApplied: true } : {}),
+      ...(orientedWidth && orientedHeight
+        ? { width: orientedWidth, height: orientedHeight }
         : {}),
       ...Object.fromEntries(
         SIZES.map((size) => [
           size.name,
-          Math.min(size.width, sourceWidth || size.width),
+          Math.min(size.width, orientedWidth || size.width),
         ])
       ),
     };
   }
 
   // 終了後に空ディレクトリを再クリーンアップ
-  cleanupOrphanOptimizedFiles();
+  if (shouldCleanup) {
+    cleanupOrphanOptimizedFiles();
+  }
 
   writeImageManifest(manifest);
 
@@ -312,10 +362,11 @@ const isDirectRun =
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectRun) {
-  optimizeImages({ allowEmpty: process.argv.includes("--allow-empty") }).catch(
-    (err) => {
-      console.error("Error optimizing images:", err);
-      process.exit(1);
-    }
-  );
+  optimizeImages({
+    allowEmpty: process.argv.includes("--allow-empty"),
+    cleanup: process.argv.includes("--cleanup"),
+  }).catch((err) => {
+    console.error("Error optimizing images:", err);
+    process.exit(1);
+  });
 }
