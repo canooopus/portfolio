@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
-    locale: "ja_JP",
+    locale: "en_US",
     type: "website",
   },
   twitter: {
@@ -46,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ja">
+    <html lang="en">
       <body className={rubik.className}>
         {/* ARD の追加 discovery mechanism。React が <head> に hoist する */}
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />

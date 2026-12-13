@@ -11,7 +11,7 @@ const caveat = Caveat({ subsets: ["latin"], weight: ["400", "500", "600", "700"]
 
 export const metadata = {
   title: "Blog",
-  description: "Canooopusの技術記事・思考メモ一覧です。",
+  description: "Technical articles, architecture breakdowns, and notes by Canooopus.",
 };
 
 export default function BlogListPage() {
