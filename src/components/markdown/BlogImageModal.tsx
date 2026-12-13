@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Image } from "@/components/common/Image";
+import { resolveLargeVariant } from "@/lib/imageVariants";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
@@ -43,12 +45,7 @@ export default function BlogImageModal() {
         e.preventDefault();
 
         // 最適化画像の場合は large サイズへ昇格して高解像度表示
-        let highResSrc = img.currentSrc || img.src;
-        if (highResSrc.includes("/images/optimized/")) {
-          highResSrc = highResSrc
-            .replace(/-thumb\.webp(\?.*)?$/i, "-large.webp")
-            .replace(/-medium\.webp(\?.*)?$/i, "-large.webp");
-        }
+        const highResSrc = resolveLargeVariant(img.currentSrc || img.src);
 
         const altText = img.alt || img.getAttribute("title") || "";
 
@@ -102,9 +99,10 @@ export default function BlogImageModal() {
             onClick={close}
           >
             {/* 拡大前と同じ角丸・ボーダー・シャドウスタイルのまま拡大 */}
-            <img
+            <Image
               src={selectedImage.src}
               alt={selectedImage.alt}
+              priority
               className="max-h-[85vh] max-w-[90vw] md:max-w-4xl w-auto h-auto object-contain rounded-2xl border border-white/10 shadow-2xl"
             />
 

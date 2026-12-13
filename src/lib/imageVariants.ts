@@ -112,6 +112,19 @@ export function resolveOptimizedImage(
   };
 }
 
+/**
+ * 最適化済み画像の URL を large バリアントへ置き換える。
+ *
+ * ブログ本文のクリックで拡大表示する際、`srcset` が選んだ thumb / medium を
+ * 高解像度の large に昇格させる。large 以外や最適化前の URL はそのまま返す。
+ * バリアント名の定義は `scripts/optimize-images.mjs` の SIZES と揃えること。
+ */
+export function resolveLargeVariant(src: string): string {
+  return src
+    .replace(/-thumb\.webp(\?.*)?$/i, "-large.webp$1")
+    .replace(/-medium\.webp(\?.*)?$/i, "-large.webp$1");
+}
+
 export interface ImageIntrinsicSize {
   width: number;
   height: number;

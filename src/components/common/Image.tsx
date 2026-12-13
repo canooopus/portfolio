@@ -38,9 +38,14 @@ export function Image({
   decoding,
   variant = "auto",
   onLoad,
+  onError,
   ...rest
 }: CustomImageProps) {
+  // Next.js の Image と API 互換にするため受け取るが、最適化はビルド時に済んでいる
+  void _quality;
+
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const { defaultSrc, srcSet: autoSrcSet } = resolveOptimizedImage(
@@ -75,6 +80,12 @@ export function Image({
     onLoad?.(e);
   };
 
+  const handleError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    // 読み込みに失敗しても透明のままにせず、alt テキストを表示する
+    setHasError(true);
+    onError?.(e);
+  };
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -89,13 +100,14 @@ export function Image({
       decoding={computedDecoding}
       fetchPriority={fetchPriority}
       className={`transition-opacity duration-300 ${
-        isLoaded || priority ? "opacity-100" : "opacity-0"
+        isLoaded || hasError || priority ? "opacity-100" : "opacity-0"
       } ${className}`}
       style={{
         ...fillStyle,
         ...style,
       }}
       onLoad={handleLoad}
+      onError={handleError}
       {...rest}
     />
   );
