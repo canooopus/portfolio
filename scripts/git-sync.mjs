@@ -290,14 +290,18 @@ function postMerge() {
 }
 
 function postRewrite() {
-  const first = readStdin().split(/\r?\n/).filter(Boolean)[0];
-  const previous = first?.split(/\s+/)[0];
-  if (!previous) return 0;
+  // 複数コミットの rebase では 1 行目以外が変わることもあるため、全行を見る
+  for (const line of readStdin().split(/\r?\n/).filter(Boolean)) {
+    const previous = line.split(/\s+/)[0];
+    if (!previous) continue;
 
-  const changed = diffNames(previous, "HEAD");
-  if (!needsImageSync(changed)) return 0;
+    const changed = diffNames(previous, "HEAD");
+    if (needsImageSync(changed)) {
+      return syncImages("rebase / amend で画像の変更を検出");
+    }
+  }
 
-  return syncImages("rebase / amend で画像の変更を検出");
+  return 0;
 }
 
 function postCheckout(args) {
