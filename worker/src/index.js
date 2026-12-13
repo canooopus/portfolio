@@ -38,7 +38,18 @@ const handler = {
       return notFound();
     }
 
-    const object = await env.BUCKET.get(key, { onlyIf: request.headers });
+    let object;
+    try {
+      object = await env.BUCKET.get(key, { onlyIf: request.headers });
+    } catch (error) {
+      // R2 障害を 404 と区別できるよう 502 を返す
+      console.error("R2 get failed:", error);
+      return new Response("Bad gateway", {
+        status: 502,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     if (!object) {
       return notFound();
     }
@@ -46,9 +57,11 @@ const handler = {
     const headers = new Headers();
     object.writeHttpMetadata(headers);
     headers.set("etag", object.httpEtag);
+    // ファイル名は内容に依存せず上書きされるため、長すぎるキャッシュは
+    // 画像差し替えが反映されない原因になる。ETag で再検証できる範囲に留める。
     headers.set(
       "Cache-Control",
-      "public, max-age=604800, stale-while-revalidate=86400",
+      "public, max-age=3600, stale-while-revalidate=86400",
     );
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Access-Control-Allow-Origin", "*");

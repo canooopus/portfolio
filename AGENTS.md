@@ -31,7 +31,7 @@ Next.js 16 App Router portfolio + Markdown blog (SSG, deployed on Vercel).
 - `src/data/{blog,portfolio,photography}/` — feature data and markdown loading logic. UI components live in `src/components/`, not here.
 - `content/blog/<slug>.md` — posts; `content/.cache/ogp-cache.json` — committed OGP cache.
 - `public/images/` — local-only source images (gitignored); `public/images/brand/` is committed. `public/images/optimized/` — generated WebP (gitignored, published to R2).
-- `worker/` — Cloudflare Worker that serves `images/optimized/**` from the R2 bucket.
+- `worker/` — Cloudflare Worker that serves `images/optimized/**` from the R2 bucket. 出力名は内容に依存しないため、`Cache-Control` は `max-age=3600` に留める（画像差し替えを 1 時間以内に反映させる。7 日キャッシュにしない）。
 - `scripts/` — image optimize/publish + blog sync pipeline.
 - Alias `@/*` → `src/*`; root `app/` files import from `src/` via `@/`.
 

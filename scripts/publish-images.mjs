@@ -201,9 +201,17 @@ const MANIFEST_PATH = path.join("src", "generated", "image-manifest.json");
 function readManifestKeys() {
   if (!fs.existsSync(MANIFEST_PATH)) return [];
   try {
-    return Object.keys(JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")));
-  } catch {
-    return [];
+    const parsed = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("JSON のルートがオブジェクトではありません");
+    }
+    return Object.keys(parsed);
+  } catch (err) {
+    // 破損した manifest を「保護対象なし」と解釈すると --prune で
+    // 正常な画像まで削除してしまうため、ここで中断する。
+    throw new Error(
+      `${MANIFEST_PATH} を読み込めませんでした（--prune の保護判定に使うため中止します）: ${err.message}`
+    );
   }
 }
 
@@ -304,15 +312,23 @@ async function pruneRemote(r2, prefix, localKeys, protectedKeys = new Set()) {
 }
 
 async function main() {
-  if (!SKIP_OPTIMIZE) {
+  // dry-run は「今アップロードされるもの」を確認する用途なので、
+  // ローカルの最適化（ファイル書き換え）は行わない。
+  if (!SKIP_OPTIMIZE && !DRY_RUN) {
     console.log("🖼️  画像を最適化しています...");
     await optimizeImages();
   }
 
   if (!fs.existsSync(OPTIMIZED_DIR)) {
-    throw new Error(
-      `${OPTIMIZED_DIR} が存在しません。元画像を配置して npm run optimize-images を実行してください。`
+    if (PRUNE) {
+      throw new Error(
+        `${OPTIMIZED_DIR} が存在しないため --prune を中止しました（誤削除防止）。`
+      );
+    }
+    console.warn(
+      `⚠️  ${OPTIMIZED_DIR} が存在しません。アップロードをスキップします（元画像を配置して npm run images:publish を実行してください）。`
     );
+    return;
   }
 
   const optimizedFiles = walkFiles(OPTIMIZED_DIR).map((fullPath) => ({
@@ -321,9 +337,15 @@ async function main() {
   }));
 
   if (optimizedFiles.length === 0) {
-    throw new Error(
-      `${OPTIMIZED_DIR} に画像がありません。元画像を配置して最適化を実行してください。`
+    if (PRUNE) {
+      throw new Error(
+        `${OPTIMIZED_DIR} に画像が無いため --prune を中止しました（誤削除防止）。`
+      );
+    }
+    console.warn(
+      `⚠️  ${OPTIMIZED_DIR} に画像がありません。アップロードをスキップします。`
     );
+    return;
   }
 
   const originalFiles = WITH_ORIGINALS
@@ -363,7 +385,7 @@ async function main() {
   const optimizedResult = await syncFiles(
     optimizedFiles,
     r2,
-    "public, max-age=604800, stale-while-revalidate=86400"
+    "public, max-age=3600, stale-while-revalidate=86400"
   );
 
   let originalResult = { uploaded: 0, skipped: 0 };
