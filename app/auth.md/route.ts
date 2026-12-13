@@ -30,9 +30,7 @@ All standard discovery and content endpoints on this site are **public and requi
 - **Supported Identity Types**: \`anonymous\`, \`service\`
 - **Credential Types**: \`none\` (public)
 - **Supported Scopes**: \`read\`
-- **OAuth Authorization Server**: ${SITE_URL}/.well-known/oauth-authorization-server
-- **OAuth Protected Resource**: ${SITE_URL}/.well-known/oauth-protected-resource
-- **OpenID Configuration**: ${SITE_URL}/.well-known/openid-configuration
+- **OAuth / OpenID**: Not provided. This site is a public, read-only resource and does not run an OAuth authorization server or OpenID Provider, so there are no \`.well-known\` authorization-server, JWKS, or OpenID metadata documents to fetch.
 
 ## Agent Registration
 
