@@ -41,11 +41,27 @@ export function syncBlogFolders() {
   }
 
   // 3. 削除された md に対応するフォルダを削除
+  //    記事が 1 件も無い状態（空のチェックアウト、別ブランチ等）で実行すると
+  //    原画像を丸ごと消してしまうため、その場合は削除しない。
+  if (activeSlugs.size === 0) {
+    console.warn(
+      "⚠️  [Blog Image Sync] content/blog に .md が無いため、画像フォルダの削除をスキップしました"
+    );
+    return;
+  }
+
+  // 大文字小文字を無視して比較する（case-insensitive な FS での誤削除防止）
+  const activeLowerSlugs = new Set(
+    [...activeSlugs].map((slug) => slug.toLowerCase())
+  );
   const existingDirs = fs.readdirSync(BLOG_IMAGES_DIR, { withFileTypes: true });
   for (const entry of existingDirs) {
     if (entry.isDirectory()) {
       const folderName = entry.name;
-      if (!activeSlugs.has(folderName) && !PRESERVED_FOLDERS.has(folderName)) {
+      if (
+        !activeLowerSlugs.has(folderName.toLowerCase()) &&
+        !PRESERVED_FOLDERS.has(folderName)
+      ) {
         const toDelete = path.join(BLOG_IMAGES_DIR, folderName);
         fs.rmSync(toDelete, { recursive: true, force: true });
         console.log(`🗑️  [Blog Image Sync] 削除: ${toDelete}`);
