@@ -198,6 +198,40 @@ export function getExternalSiteLogo(
   return undefined;
 }
 
+/** フロントマターの title を検証する（未指定・空文字はビルド時に落とす） */
+export function parseTitle(data: Record<string, unknown>, slug: string): string {
+  const raw = data.title;
+
+  if (typeof raw !== "string" || raw.trim() === "") {
+    throw new Error(`[blog] ${slug}.md: "title" must be a non-empty string`);
+  }
+
+  return raw.trim();
+}
+
+/** フロントマターの date を検証する（YYYY-MM-DD のみ許可） */
+export function parseDate(data: Record<string, unknown>, slug: string): string {
+  const raw = data.date;
+
+  if (raw === undefined || raw === null || raw === "") {
+    return "1970-01-01";
+  }
+
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new Error(
+      `[blog] ${slug}.md: "date" must be a YYYY-MM-DD string (received ${JSON.stringify(raw)})`
+    );
+  }
+
+  const parsed = new Date(`${raw}T00:00:00Z`);
+
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`[blog] ${slug}.md: "date" is not a valid calendar date`);
+  }
+
+  return raw;
+}
+
 /** メタデータ（title, date）のみを高速に取得（HTMLパースをスキップ） */
 export const getPostMetadata = cache((slug: string): PostMetadata | null => {
   const fullPath = resolvePostPath(slug);
@@ -211,8 +245,8 @@ export const getPostMetadata = cache((slug: string): PostMetadata | null => {
 
   return {
     slug,
-    title: data.title || "No Title",
-    date: data.date || "1970-01-01",
+    title: parseTitle(data, slug),
+    date: parseDate(data, slug),
     tags: parseTags(data, slug),
     ...parseExternalFields(data, slug),
   };
@@ -236,8 +270,8 @@ export const getRawPostContent = cache(
     return {
       metadata: {
         slug,
-        title: data.title || "No Title",
-        date: data.date || "1970-01-01",
+        title: parseTitle(data, slug),
+        date: parseDate(data, slug),
         tags: parseTags(data, slug),
         ...parseExternalFields(data, slug),
       },
@@ -262,8 +296,8 @@ export const getSortedPostsData = cache((): PostMetadata[] => {
 
       return {
         slug,
-        title: data.title || "No Title",
-        date: data.date || "1970-01-01",
+        title: parseTitle(data, slug),
+        date: parseDate(data, slug),
         tags: parseTags(data, slug),
         ...parseExternalFields(data, slug),
       } as PostMetadata;

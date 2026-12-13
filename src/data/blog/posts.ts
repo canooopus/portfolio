@@ -36,8 +36,10 @@ export {
 } from "./postSource";
 import {
   type PostMetadata,
+  parseDate,
   parseExternalFields,
   parseTags,
+  parseTitle,
   resolvePostPath,
 } from "./postSource";
 
@@ -363,8 +365,8 @@ export const getPostData = cache(async (slug: string): Promise<PostData | null> 
 
   return {
     slug,
-    title: data.title || "No Title",
-    date: data.date || "1970-01-01",
+    title: parseTitle(data, slug),
+    date: parseDate(data, slug),
     tags: parseTags(data, slug),
     ...parseExternalFields(data, slug),
     contentHtml,

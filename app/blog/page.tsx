@@ -20,7 +20,7 @@ export default function BlogListPage() {
   // 年ごとに記事をグループ化
   const postsByYear = allPosts.reduce<Record<string, typeof allPosts>>(
     (acc, post) => {
-      const year = new Date(post.date).getFullYear().toString();
+      const year = new Date(post.date).getUTCFullYear().toString();
       if (!acc[year]) {
         acc[year] = [];
       }
@@ -37,16 +37,11 @@ export default function BlogListPage() {
 
   // "MMM D" (例: "Oct 24", "Jan 5") 形式のフォーマッター
   const formatMonthDay = (dateString: string) => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      });
-    } catch {
-      return dateString;
-    }
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
   };
 
   return (
