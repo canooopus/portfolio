@@ -10,34 +10,11 @@ export const metadata = {
   description: "Technical articles, architecture breakdowns, and notes by Canooopus.",
 };
 
-interface BlogListPageProps {
-  searchParams?: Promise<{ q?: string | string[] }>;
-}
-
-export default async function BlogListPage({ searchParams }: BlogListPageProps) {
-  const resolvedSearchParams = (await searchParams) ?? {};
-  const rawQuery = resolvedSearchParams.q;
-  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery ?? "").trim();
-  const normalizedQuery = query.toLowerCase();
-
+export default function BlogListPage() {
   const allPosts = getSortedPostsData();
-  const filteredPosts = normalizedQuery
-    ? allPosts.filter((post) => {
-        const haystack = [
-          post.title,
-          post.date,
-          post.slug,
-          ...(post.tags ?? []),
-          getExternalSiteLabel(post) ?? "",
-        ]
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(normalizedQuery);
-      })
-    : allPosts;
 
   // 年ごとに記事をグループ化
-  const postsByYear = filteredPosts.reduce<Record<string, typeof filteredPosts>>(
+  const postsByYear = allPosts.reduce<Record<string, typeof allPosts>>(
     (acc, post) => {
       const year = new Date(post.date).getUTCFullYear().toString();
       if (!acc[year]) {
@@ -88,18 +65,11 @@ export default async function BlogListPage({ searchParams }: BlogListPageProps) 
           <p className="mt-4 text-sm text-neutral-500 leading-relaxed">
             Technical writing, thoughts, and updates.
           </p>
-          {query ? (
-            <p className="mt-3 text-xs text-neutral-400">
-              Search: <span className="text-neutral-600">{query}</span> ({filteredPosts.length})
-            </p>
-          ) : null}
         </header>
 
         {/* 記事一覧コンテナ */}
         {sortedYears.length === 0 ? (
-          <p className="text-sm text-neutral-400">
-            {query ? `No posts found for "${query}".` : "No posts found."}
-          </p>
+          <p className="text-sm text-neutral-400">No posts found.</p>
         ) : (
           <div className="space-y-8 sm:space-y-4">
             {sortedYears.map((year, yearIndex) => (
@@ -192,10 +162,7 @@ export default async function BlogListPage({ searchParams }: BlogListPageProps) 
                         </div>
 
                         {/* 日付（スマホ時は text-xs にしてタイトルを引き立てる） */}
-                        <time
-                          dateTime={post.date}
-                          className="text-xs sm:text-sm text-neutral-400 shrink-0 pt-0.5 sm:pt-0"
-                        >
+                        <time className="text-xs sm:text-sm text-neutral-400 shrink-0 pt-0.5 sm:pt-0">
                           {formatMonthDay(post.date)}
                         </time>
                       </>

@@ -10,7 +10,7 @@ export async function GET() {
   const catalog = {
     linkset: [
       {
-        anchor: `${SITE_URL}/openapi.json`,
+        anchor: `${SITE_URL}/api`,
         "service-desc": [
           {
             href: `${SITE_URL}/openapi.json`,

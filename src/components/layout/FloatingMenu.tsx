@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,15 +12,29 @@ import {
   useRevealActiveTocItem,
 } from "@/hooks/useActiveTocItem";
 import { inter } from "@/lib/fonts";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 // 目次パネルの最小幅（メニューパネルと同じ幅）
 const MIN_CONTENTS_WIDTH = 160;
 // リンクの px-2(16px) + パネルの p-2(16px) + border(2px) + 余白(2px)
 const CONTENTS_WIDTH_OFFSET = 36;
 
-// TableOfContents が表示される幅。この幅以上のときはメニューに Contents を出さない。
+// TableOfContents が表示される幅。この幅以上のときはメニューに Contents を出さない
 const TOC_MEDIA_QUERY = "(min-width: 1080px)";
+
+function subscribeTocMediaQuery(callback: () => void) {
+  const mql = window.matchMedia(TOC_MEDIA_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getIsWideViewport() {
+  return window.matchMedia(TOC_MEDIA_QUERY).matches;
+}
+
+// SSR 時は広い画面として扱う（メニューは閉じた状態で描画されるため実害はない）
+function getIsWideViewportServer() {
+  return true;
+}
 
 type MenuView = "closed" | "menu" | "contents";
 
@@ -45,8 +59,12 @@ export default function FloatingMenu() {
   // 選択中の項目が見出し一覧の表示範囲外なら、一覧内だけスクロールして追従する
   useRevealActiveTocItem(tocListRef, activeTocId, view === "contents");
 
-  // 固定目次と同じ幅判定
-  const isWideViewport = useMediaQuery(TOC_MEDIA_QUERY, { defaultValue: true });
+  // 固定目次と同じ幅判定（useSyncExternalStore で同期購読）
+  const isWideViewport = useSyncExternalStore(
+    subscribeTocMediaQuery,
+    getIsWideViewport,
+    getIsWideViewportServer,
+  );
 
   // 固定目次が出る幅では重複するので、狭い画面で記事に目次があるときだけ出す
   const showContents = !isWideViewport && tocItems.length > 0;
@@ -286,7 +304,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                   width="18"
                   height="18"
                 >
@@ -305,7 +323,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                   width="18"
                   height="18"
                 >
@@ -324,7 +342,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                   width="18"
                   height="18"
                 >
@@ -344,7 +362,7 @@ export default function FloatingMenu() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.5"
                     width="18"
                     height="18"
                   >

@@ -14,7 +14,6 @@ import rehypeRaw from "rehype-raw";
 import rehypeKatex from "rehype-katex"; // ★追加: 数式のHTMLレンダリング
 import rehypeMermaid from "rehype-mermaid"; // ★追加: Mermaid図表のSVG変換 (20-22)
 import rehypePrettyCode from "rehype-pretty-code";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
 import {
@@ -256,96 +255,6 @@ function renderOgpCardHtml(ogp: OgpData): string {
 `.trim();
 }
 
-const markdownSanitizeSchema: Parameters<typeof rehypeSanitize>[0] = {
-  ...defaultSchema,
-  // 既存の見出しID・脚注アンカーを維持する（default は user-content- を付与する）
-  clobberPrefix: "",
-  tagNames: [
-    ...(defaultSchema.tagNames ?? []),
-    "figure",
-    "figcaption",
-  ],
-  attributes: {
-    ...defaultSchema.attributes,
-    "*": [
-      ...(defaultSchema.attributes?.["*"] ?? []),
-      "className",
-      "id",
-      "style",
-    ],
-    a: [
-      ...(defaultSchema.attributes?.a ?? []),
-      "className",
-      "id",
-      "rel",
-      "target",
-    ],
-    code: [
-      ...(defaultSchema.attributes?.code ?? []),
-      ["className", /^language-./],
-      "style",
-    ],
-    details: [...(defaultSchema.attributes?.details ?? []), "open"],
-    div: [
-      ...(defaultSchema.attributes?.div ?? []),
-      "align",
-      "className",
-      "id",
-      "style",
-    ],
-    figure: [...(defaultSchema.attributes?.figure ?? []), "className", "id"],
-    figcaption: [
-      ...(defaultSchema.attributes?.figcaption ?? []),
-      "className",
-      "id",
-    ],
-    h1: [...(defaultSchema.attributes?.h1 ?? []), "className", "id"],
-    h2: [...(defaultSchema.attributes?.h2 ?? []), "className", "id"],
-    h3: [...(defaultSchema.attributes?.h3 ?? []), "className", "id"],
-    h4: [...(defaultSchema.attributes?.h4 ?? []), "className", "id"],
-    h5: [...(defaultSchema.attributes?.h5 ?? []), "className", "id"],
-    h6: [...(defaultSchema.attributes?.h6 ?? []), "className", "id"],
-    img: [
-      ...(defaultSchema.attributes?.img ?? []),
-      "alt",
-      "className",
-      "decoding",
-      "height",
-      "id",
-      "loading",
-      "sizes",
-      "src",
-      "srcSet",
-      "style",
-      "title",
-      "width",
-    ],
-    li: [
-      ...(defaultSchema.attributes?.li ?? []),
-      "className",
-      "id",
-      "value",
-    ],
-    ol: [...(defaultSchema.attributes?.ol ?? []), "className", "id", "start"],
-    p: [...(defaultSchema.attributes?.p ?? []), "className", "id", "style"],
-    pre: [...(defaultSchema.attributes?.pre ?? []), "className", "id", "style", "tabIndex"],
-    section: [
-      ...(defaultSchema.attributes?.section ?? []),
-      ["className", /^footnotes$/],
-      ["dataFootnotes", true],
-      "id",
-    ],
-    span: [...(defaultSchema.attributes?.span ?? []), "className", "id", "style", "title"],
-    summary: [...(defaultSchema.attributes?.summary ?? []), "className", "id"],
-    ul: [...(defaultSchema.attributes?.ul ?? []), "className", "id"],
-  },
-  protocols: {
-    ...defaultSchema.protocols,
-    href: ["http", "https", "mailto"],
-    src: ["http", "https", "/"],
-  },
-};
-
 /**
  * [card](url) 記法をOGPリンクカードに変換するRemarkプラグイン
  */
@@ -437,19 +346,18 @@ export const getPostData = cache(async (slug: string): Promise<PostData | null> 
     .use(remarkOgpCard)                     // 6. [card](url) 記法をOGPカードに変換
     .use(remarkRehype, { allowDangerousHtml: true }) // 7. AST を HTML構造 (rehype) に変換
     .use(rehypeRaw)                         // 7. 生HTMLノードを rehype AST 要素に変換
-    .use(rehypeSanitize, markdownSanitizeSchema) // 8. 生HTMLを許可リストでサニタイズ
-    .use(rehypeSlug)                        // 9. 見出しに id を付与（目次のアンカー用）
-    .use(rehypeCollectToc, toc)             // 10. h2 のみを目次データとして収集
-    .use(rehypeOptimizeImages)              // 11. 画像を WebP & srcset に自動変換
-    .use(rehypeKatex)                       // 12. 数式を KaTeX による表示用HTMLへ変換
-    .use(rehypeMermaid, {                   // 13. Mermaid コードブロックを pre.mermaid に変換 (ビルド時エラー防止)
+    .use(rehypeSlug)                        // 8. 見出しに id を付与（目次のアンカー用）
+    .use(rehypeCollectToc, toc)             // 9. h2 のみを目次データとして収集
+    .use(rehypeOptimizeImages)              // 10. 画像を WebP & srcset に自動変換
+    .use(rehypeKatex)                       // 11. 数式を KaTeX による表示用HTMLへ変換
+    .use(rehypeMermaid, {                   // 12. Mermaid コードブロックを pre.mermaid に変換 (ビルド時エラー防止)
       strategy: "pre-mermaid",
     })
-    .use(rehypePrettyCode, {                // 14. コードブロックのシンタックスハイライト
+    .use(rehypePrettyCode, {                // 13. コードブロックのシンタックスハイライト
       theme: "github-light",
       keepBackground: false,
     })
-    .use(rehypeStringify)                   // 15. HTML文字列として出力
+    .use(rehypeStringify, { allowDangerousHtml: true }) // 14. HTML文字列として出力
     .process(content);
 
   const contentHtml = processedContent.toString();

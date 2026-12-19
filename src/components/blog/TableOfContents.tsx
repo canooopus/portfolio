@@ -1,20 +1,33 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { TocItem } from "@/data/blog/posts";
 import { useTocNavigation } from "@/hooks/useTocNavigation";
 import {
   useActiveTocItem,
   useRevealActiveTocItem,
 } from "@/hooks/useActiveTocItem";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 interface TableOfContentsProps {
   items: TocItem[];
 }
 
-// 固定目次を表示する幅。これ未満では非表示なのでスクロール計測も行わない。
+// 固定目次を表示する幅（これ未満では非表示なのでスクロール計測も行わない）
 const DESKTOP_MEDIA_QUERY = "(min-width: 1080px)";
+
+function subscribeDesktopMediaQuery(callback: () => void) {
+  const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getIsDesktop() {
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+}
+
+function getIsDesktopServer() {
+  return true;
+}
 
 /**
  * 記事の h2 だけを表示する固定目次。
@@ -29,7 +42,11 @@ export default function TableOfContents({ items }: TableOfContentsProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const { handleClick } = useTocNavigation();
 
-  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, { defaultValue: true });
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktopMediaQuery,
+    getIsDesktop,
+    getIsDesktopServer,
+  );
   const [activeId, setActiveId] = useActiveTocItem(items, isDesktop);
 
   // 選択中の項目が目次の表示範囲外なら、目次内だけスクロールして追従する

@@ -19,6 +19,10 @@ export function PortfolioContainer({
 
   // ロゴが完全に描画されるまで（showTextがtrueになるまで）スクロールを禁止し、最上部に固定
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const resetScroll = () => {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -33,13 +37,19 @@ export function PortfolioContainer({
       const rafId = requestAnimationFrame(resetScroll);
       return () => {
         cancelAnimationFrame(rafId);
-        document.body.style.overflow = "";
       };
+    } else {
+      // 明示的に "auto" に戻すことで、確実にスクロール機能を復帰させます
+      document.body.style.overflow = "auto";
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto";
+      }
     }
-
-    document.body.style.overflow = "";
     return () => {
       document.body.style.overflow = "";
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto";
+      }
     };
   }, [showText]);
 

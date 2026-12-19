@@ -78,17 +78,8 @@ function getQuality(accept: string, type: string): number {
       return 1;
     }
 
-    const rawValue = q.slice(2).trim();
-    if (!/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(rawValue)) {
-      return 0;
-    }
-
-    const value = Number.parseFloat(rawValue);
-    if (!Number.isFinite(value) || value < 0 || value > 1) {
-      return 0;
-    }
-
-    return value;
+    const value = Number.parseFloat(q.slice(2));
+    return Number.isNaN(value) ? 1 : value;
   }
 
   return 0;

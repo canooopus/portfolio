@@ -213,35 +213,23 @@ export function parseTitle(data: Record<string, unknown>, slug: string): string 
 export function parseDate(data: Record<string, unknown>, slug: string): string {
   const raw = data.date;
 
-  if (typeof raw !== "string" || raw.trim() === "") {
+  if (raw === undefined || raw === null || raw === "") {
+    return "1970-01-01";
+  }
+
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
     throw new Error(
-      `[blog] ${slug}.md: "date" is required and must be a YYYY-MM-DD string`,
+      `[blog] ${slug}.md: "date" must be a YYYY-MM-DD string (received ${JSON.stringify(raw)})`
     );
   }
 
-  const value = raw.trim();
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) {
-    throw new Error(
-      `[blog] ${slug}.md: "date" must be a YYYY-MM-DD string (received ${JSON.stringify(raw)})`,
-    );
-  }
+  const parsed = new Date(`${raw}T00:00:00Z`);
 
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-
-  if (
-    Number.isNaN(parsed.getTime()) ||
-    parsed.getUTCFullYear() !== year ||
-    parsed.getUTCMonth() !== month - 1 ||
-    parsed.getUTCDate() !== day
-  ) {
+  if (Number.isNaN(parsed.getTime())) {
     throw new Error(`[blog] ${slug}.md: "date" is not a valid calendar date`);
   }
 
-  return value;
+  return raw;
 }
 
 /** メタデータ（title, date）のみを高速に取得（HTMLパースをスキップ） */

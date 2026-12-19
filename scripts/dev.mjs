@@ -1,6 +1,5 @@
 import { spawn } from "child_process";
 import fs from "fs";
-import path from "path";
 import { watchBlogFolders } from "./sync-blog-folders.mjs";
 import { optimizeImages } from "./optimize-images.mjs";
 
@@ -31,67 +30,6 @@ async function runOptimization(reason) {
   }
 }
 
-function shouldIgnoreImagePath(filename) {
-  if (!filename) return false;
-  const [topLevel] = filename.split(/[\\/]/);
-  return topLevel === "optimized";
-}
-
-const imageWatchers = new Map();
-let optimizeTimeout = null;
-
-function watchDir(dir) {
-  if (imageWatchers.has(dir)) return;
-  try {
-    const watcher = fs.watch(dir, (eventType, filename) => {
-      if (shouldIgnoreImagePath(filename ?? undefined)) {
-        return;
-      }
-      // 新しいサブディレクトリが作られた場合に備えて再スキャンする
-      refreshImageWatchers();
-      scheduleOptimization();
-    });
-    imageWatchers.set(dir, watcher);
-  } catch (err) {
-    console.warn(`Could not watch ${dir}:`, err);
-  }
-}
-
-function refreshImageWatchers() {
-  if (!fs.existsSync(BASE_IMAGE_DIR)) return;
-
-  const seen = new Set();
-  const stack = [BASE_IMAGE_DIR];
-  while (stack.length > 0) {
-    const dir = stack.pop();
-    if (!dir) continue;
-    const baseName = path.basename(dir);
-    if (baseName === "optimized") continue;
-    seen.add(dir);
-    watchDir(dir);
-
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      if (entry.name === "optimized") continue;
-      stack.push(path.join(dir, entry.name));
-    }
-  }
-
-  for (const [dir, watcher] of imageWatchers) {
-    if (!seen.has(dir)) {
-      watcher.close();
-      imageWatchers.delete(dir);
-    }
-  }
-}
-
-function scheduleOptimization() {
-  clearTimeout(optimizeTimeout);
-  optimizeTimeout = setTimeout(() => {
-    void runOptimization("Watch");
-  }, 300);
-}
-
 // 1. 初回最適化＆ブログフォルダ同期
 await runOptimization("Initial");
 
@@ -99,8 +37,23 @@ await runOptimization("Initial");
 watchBlogFolders();
 
 // 3. public/images/ の画像ファイル追加・削除を監視して自動最適化
-// Node の recursive watch は Linux で非対応なので、非再帰でディレクトリごとに監視する。
-refreshImageWatchers();
+if (fs.existsSync(BASE_IMAGE_DIR)) {
+  let optimizeTimeout = null;
+  fs.watch(BASE_IMAGE_DIR, { recursive: true }, (eventType, filename) => {
+    // optimized ディレクトリ内の変更はループ防止のため無視する
+    if (filename) {
+      const [topLevel] = filename.split(/[\\/]/);
+      if (topLevel === "optimized") {
+        return;
+      }
+    }
+
+    clearTimeout(optimizeTimeout);
+    optimizeTimeout = setTimeout(() => {
+      void runOptimization("Watch");
+    }, 300);
+  });
+}
 
 // 4. Next.js の開発サーバーを起動
 const isWindows = process.platform === "win32";
@@ -111,6 +64,5 @@ const nextProcess = spawn(nextCmd, ["next", "dev"], {
 });
 
 nextProcess.on("exit", (code) => {
-  for (const watcher of imageWatchers.values()) watcher.close();
   process.exit(code ?? 0);
 });

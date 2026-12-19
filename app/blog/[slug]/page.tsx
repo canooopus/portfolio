@@ -156,7 +156,7 @@ export default async function BlogPostPage({ params }: PostProps) {
           {/* 日付を下に配置し、「posted」と日付で色を分けています */}
           <div className="text-sm flex items-center gap-2">
             <span className="text-neutral-400">Posted</span>
-            <time dateTime={post.date} className="text-neutral-800">{formatDate(post.date)}</time>
+            <time className="text-neutral-800">{formatDate(post.date)}</time>
           </div>
           {post.tags?.length ? (
             <TagList tags={post.tags} className="mt-3 flex flex-wrap gap-1.5" />

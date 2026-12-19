@@ -17,7 +17,7 @@ export async function GET() {
         "Model Context Protocol server for Canooopus's portfolio, featured projects (Bond), technical blog posts, and photography highlights.",
     },
     transport: {
-      type: "streamable-http",
+      type: "sse",
       endpoint: `${SITE_URL}/api/mcp`,
     },
     capabilities: {
