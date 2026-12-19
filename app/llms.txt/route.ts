@@ -67,7 +67,7 @@ ${SOCIAL_LINKS.map((link) => `- [${link.label}](${link.url}): ${link.description
 - [OpenAPI specification](${SITE_URL}/openapi.json): Machine-readable list of discovery and content endpoints.
 - [API Catalog (RFC 9727)](${SITE_URL}/.well-known/api-catalog): Linkset format catalog of APIs, docs, and health endpoint.
 - [Agent Skills Index](${SITE_URL}/.well-known/agent-skills/index.json): Discovery index for AI agent skills per RFC v0.2.0.
-- [MCP Server Card](${SITE_URL}/.well-known/mcp/server-card.json): Model Context Protocol server capabilities and SSE transport.
+- [MCP Server Card](${SITE_URL}/.well-known/mcp/server-card.json): Model Context Protocol server capabilities and HTTP JSON-RPC endpoint (\`POST /api/mcp\`).
 - [A2A Agent Card](${SITE_URL}/.well-known/agent-card.json): Agent-to-Agent discovery manifest.
 - [ARD Catalog](${SITE_URL}/.well-known/ai-catalog.json): Agentic Resource Discovery manifest.
 - [Poppy Manifest](${SITE_URL}/.well-known/poppy.json): Personal Agent Protocol discovery.
