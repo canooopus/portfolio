@@ -3,11 +3,12 @@ import Link from "next/link";
 
 interface IntroTextProps {
   novaMonoClass: string;
+  rubikClass: string;
 }
 
-export function IntroText({ novaMonoClass }: IntroTextProps) {
+export function IntroText({ novaMonoClass, rubikClass }: IntroTextProps) {
   return (
-    <div className="space-y-8 w-full">
+    <div className={`space-y-8 w-full ${rubikClass}`}>
       <p>
         I’m Canooopus, an engineer & designer living in Japan. I just build what
         I want to build independently.
