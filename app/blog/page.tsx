@@ -42,7 +42,7 @@ export default function BlogListPage() {
 
   return (
     <div
-      className={`w-full min-h-screen bg-white text-neutral-900 overflow-x-hidden ${inter.className}`}
+      className={`w-full min-h-screen bg-white text-neutral-900 overflow-x-clip ${inter.className}`}
     >
       <JsonLd data={blogListStructuredData(allPosts)} />
       {/* 手描き線アニメーション用のキーフレーム定義 */}
