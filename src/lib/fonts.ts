@@ -1,4 +1,4 @@
-import { Caveat, Inter, Rubik } from "next/font/google";
+import { Caveat, Inter } from "next/font/google";
 
 /**
  * サイト共通のフォント。
@@ -13,6 +13,3 @@ export const caveat = Caveat({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
-
-/** トップページの IntroText のみで使うフォント */
-export const rubik = Rubik({ subsets: ["latin"] });

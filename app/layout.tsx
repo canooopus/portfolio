@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Rubik } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { MenuProvider } from "@/context/MenuContext";
@@ -6,9 +7,10 @@ import { TocProvider } from "@/context/TocContext";
 import FloatingMenu from "@/components/layout/FloatingMenu";
 import Footer from "@/components/layout/Footer";
 import { ScrollRestoration, WebMcpProvider } from "@/components/common";
-import { inter } from "@/lib/fonts";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "katex/dist/katex.min.css";
+
+const rubik = Rubik({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -45,7 +47,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className={rubik.className}>
         {/* ARD の追加 discovery mechanism。React が <head> に hoist する */}
         <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
         <ScrollRestoration />
