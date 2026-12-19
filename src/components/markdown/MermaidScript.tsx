@@ -21,7 +21,7 @@ export default function MermaidScript() {
           startOnLoad: false,
           theme: "default",
           fontFamily: "Inter, sans-serif",
-          securityLevel: "loose",
+          securityLevel: "strict",
           themeVariables: {
             fontFamily: "Inter, sans-serif",
             // 共通 / フローチャート設定
@@ -57,7 +57,7 @@ export default function MermaidScript() {
             sequenceNumberColor: "#ffffff",
           },
           flowchart: {
-            htmlLabels: true,
+            htmlLabels: false,
           },
         });
 
