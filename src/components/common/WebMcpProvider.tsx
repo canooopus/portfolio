@@ -151,7 +151,7 @@ export function WebMcpProvider() {
       action="/blog"
       method="GET"
       toolname="search_content"
-      tooldescription="Search technical blog articles and portfolio content by keyword"
+      tooldescription="Search Canooopus blog posts by keyword"
       className="sr-only"
       aria-hidden="true"
       inert
@@ -159,7 +159,7 @@ export function WebMcpProvider() {
       <input
         type="text"
         name="q"
-        toolparamdescription="Search keyword to find relevant blog articles and projects"
+        toolparamdescription="Keyword to filter blog posts by title, tag, date, or slug"
         placeholder="Search posts..."
         defaultValue=""
         tabIndex={-1}
