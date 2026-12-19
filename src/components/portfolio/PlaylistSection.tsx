@@ -221,6 +221,7 @@ export function PlaylistSection({ caveatClass }: PlaylistSectionProps) {
                         {shouldLoad ? (
                           <iframe
                             src={url}
+                            title={`Spotify playlist ${((i - 1 + playlists.length) % playlists.length) + 1}`}
                             className="w-full h-full rounded-xl border-0 bg-transparent pointer-events-auto"
                             allowFullScreen
                             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
@@ -334,6 +335,7 @@ export function PlaylistSection({ caveatClass }: PlaylistSectionProps) {
                       {shouldLoad ? (
                         <iframe
                           src={url}
+                          title={`Spotify playlist ${((index - 1 + playlists.length) % playlists.length) + 1}`}
                           className="w-full h-full rounded-xl border-0 bg-transparent pointer-events-auto"
                           allowFullScreen
                           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"

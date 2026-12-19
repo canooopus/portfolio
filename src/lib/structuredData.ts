@@ -74,7 +74,7 @@ export function blogListStructuredData(posts: PostData[]) {
     url: `${SITE_URL}/blog`,
     description:
       "Technical articles, architecture breakdowns, and personal notes by Canooopus.",
-    inLanguage: "ja",
+    inLanguage: "en",
     author: personInline,
     publisher: personInline,
     blogPost: posts.map((post) => ({
@@ -107,8 +107,8 @@ export function blogPostStructuredData(post: PostData) {
     author: personInline,
     publisher: personInline,
     keywords: post.tags,
-    inLanguage: "ja",
-    image: `${SITE_URL}/opengraph-image.png`,
+    inLanguage: "en",
+    image: `${url}/opengraph-image`,
   };
 }
 

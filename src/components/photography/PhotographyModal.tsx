@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Image } from "@/components/common/Image";
 import type { PhotographyItem } from "@/data/photography/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 interface PhotographyModalProps {
   photo: PhotographyItem | null;
@@ -39,45 +40,22 @@ export function PhotographyModal({
 }: PhotographyModalProps) {
   const mounted = useIsMounted();
   const { unlockScroll } = useScrollLock(Boolean(photo));
+  const { containerRef, restoreFocus } = useDialogFocus(Boolean(photo), onClose);
   const prefersReducedMotion = useReducedMotion();
   const [flipped, setFlipped] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
   const formattedDate = formatPhotoDate(photo?.date);
 
-  // モーダルを開いたらカードにフォーカスし、閉じたら元の要素へ戻す
   useEffect(() => {
-    if (!photo) return;
-
-    triggerRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-
-    const rafId = requestAnimationFrame(() => {
-      cardRef.current?.focus({ preventScroll: true });
-    });
-
-    return () => cancelAnimationFrame(rafId);
-  }, [photo]);
-
-  useEffect(() => {
-    if (!photo) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+    return () => {
+      restoreFocus();
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [photo, onClose]);
+  }, [restoreFocus]);
 
   const handleExitComplete = useCallback(() => {
     unlockScroll();
     setFlipped(false);
-    triggerRef.current?.focus({ preventScroll: true });
-    triggerRef.current = null;
-  }, [unlockScroll]);
+    restoreFocus();
+  }, [restoreFocus, unlockScroll]);
 
   if (!mounted) return null;
 
@@ -97,16 +75,17 @@ export function PhotographyModal({
           onClick={onClose}
         >
           <motion.div
+            ref={containerRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative flex w-full max-w-xl flex-col items-center [perspective:1600px]"
+            className="relative flex w-full max-w-xl flex-col items-center outline-none [perspective:1600px]"
             onClick={(event) => event.stopPropagation()}
           >
             {/* home のギャラリーモーダルと同じく、写真の幅に合わせてフレームを縮める */}
             <motion.div
-              ref={cardRef}
               role="button"
               tabIndex={0}
               aria-label={
