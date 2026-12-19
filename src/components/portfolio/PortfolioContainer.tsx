@@ -9,11 +9,13 @@ import { GallerySection } from "./GallerySection";
 interface PortfolioContainerProps {
   novaMonoClass: string;
   caveatClass: string;
+  rubikClass: string;
 }
 
 export function PortfolioContainer({
   novaMonoClass,
   caveatClass,
+  rubikClass,
 }: PortfolioContainerProps) {
   const [showText, setShowText] = useState(false);
 
@@ -73,7 +75,10 @@ export function PortfolioContainer({
               : "opacity-0 translate-y-4 pointer-events-none"
           }`}
         >
-          <IntroText novaMonoClass={novaMonoClass} />
+          <IntroText
+            novaMonoClass={novaMonoClass}
+            rubikClass={rubikClass}
+          />
           <div className="mt-16 w-full">
             <div className="relative pb-6 before:content-[''] before:absolute before:inset-0 before:w-screen before:left-1/2 before:-translate-x-1/2 before:bg-gray-100 before:-z-10">
               <PlaylistSection caveatClass={caveatClass} />
