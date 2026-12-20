@@ -83,14 +83,14 @@ export default async function Image({
         }}
       />
 
-      {/* 記事タイトル描画エリア（左揃え：球体アイコン開始位置 X: 72px に配置） */}
+      {/* 記事タイトル描画エリア（画像全体の垂直中央、左揃え） */}
       <div
         style={{
           position: "absolute",
-          top: 50,
+          top: 0,
           left: 65,
           width: 1056,
-          height: 360,
+          height: 630,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -99,18 +99,10 @@ export default async function Image({
       >
         <div
           style={{
-            // 文字数に応じて全体的に 8〜16px 程度サイズアップ
-            fontSize:
-              title.length > 50
-                ? 54
-                : title.length > 30
-                  ? 66
-                  : title.length > 15
-                    ? 76
-                    : 84,
+            fontSize: 48,
             fontFamily: "'Roboto', 'Noto Sans JP', sans-serif",
-            fontStyle: "normal",
-            fontWeight: 400,
+            fontStyle: "italic",
+            fontWeight: 300,
             color: "#000000",
             lineHeight: 1.25,
             letterSpacing: "-0.01em",
