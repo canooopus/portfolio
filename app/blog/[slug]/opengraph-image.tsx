@@ -83,11 +83,11 @@ export default async function Image({
         }}
       />
 
-      {/* 記事タイトル描画エリア（画像全体の垂直中央、左揃え） */}
+      {/* 記事タイトル描画エリア（画像中央より少し上、左揃え） */}
       <div
         style={{
           position: "absolute",
-          top: 0,
+          top: -40,
           left: 65,
           width: 1056,
           height: 630,
