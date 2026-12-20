@@ -29,6 +29,7 @@ export default function NotFound() {
 
   return (
     <div
+      data-hide-footer
       className={`w-full min-h-[75vh] flex flex-col justify-center items-start selection:bg-blue-100 ${caveat.className}`}
     >
       <main className="max-w-2xl w-full mx-auto px-6 pt-20 pb-16 md:pt-32 flex flex-col items-start justify-center">

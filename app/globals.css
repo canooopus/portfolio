@@ -17,6 +17,11 @@ body {
   overflow-x: clip;
 }
 
+/* 404 / エラーページでは初期描画から footer を隠す */
+body:has([data-hide-footer]) footer {
+  display: none;
+}
+
 /* Webkit系 (Chrome, Safari, Edgeなど) */
 ::-webkit-scrollbar {
   width: 8px;
