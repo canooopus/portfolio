@@ -708,7 +708,7 @@ body {
 
         /* ★太さは2pxのまま、上下両端から真ん中に向かって長さだけが0になる */
         &::before {
-          height: 0;
+          transform: translateY(-50%) rotate(90deg) scaleX(0);
         }
 
         &::after {
@@ -747,20 +747,20 @@ body {
         display: none;
       }
 
-      /* ＋ / ー 用の「縦線」 */
+      /* ＋ / ー 用の「縦線」（横線を回転して同一太さを保証） */
       &::before {
         content: "";
         position: absolute;
-        right: calc(1.25rem + 6px);
+        right: 1.25rem;
         top: 50%;
-        width: 2px;
-        height: 12px;
+        width: 12px;
+        height: 2px;
         background-color: var(--color-neutral-400);
         border-radius: 1px;
         /* 中心を軸に上下に伸縮 */
-        transform: translate(50%, -50%);
+        transform: translateY(-50%) rotate(90deg);
         transition:
-          height 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
           background-color 0.2s ease;
       }
 
@@ -768,13 +768,13 @@ body {
       &::after {
         content: "";
         position: absolute;
-        right: calc(1.25rem + 6px);
+        right: 1.25rem;
         top: 50%;
         width: 12px;
         height: 2px;
         background-color: var(--color-neutral-400);
         border-radius: 1px;
-        transform: translate(50%, -50%);
+        transform: translateY(-50%);
         transition: background-color 0.2s ease;
       }
 
