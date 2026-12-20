@@ -83,27 +83,29 @@ export default async function Image({
         }}
       />
 
-      {/* 記事タイトル描画エリア（画像中央より少し上、左揃え） */}
+      {/* 記事タイトル描画エリア（画像中央より少し上、横中央） */}
       <div
         style={{
           position: "absolute",
           top: -120,
-          left: 80,
-          width: 1056,
+          left: 0,
+          width: 1200,
           height: 630,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          alignItems: "flex-start",
+          alignItems: "center",
         }}
       >
         <div
           style={{
+            width: "100%",
             fontSize: 48,
             fontFamily: "'Roboto', 'Noto Sans JP', sans-serif",
             fontStyle: "italic",
             fontWeight: 300,
             color: "#000000",
+            textAlign: "center",
             lineHeight: 1.25,
             letterSpacing: "-0.01em",
             wordBreak: "break-word",
