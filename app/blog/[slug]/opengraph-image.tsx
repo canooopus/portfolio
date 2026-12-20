@@ -87,8 +87,8 @@ export default async function Image({
       <div
         style={{
           position: "absolute",
-          top: -40,
-          left: 65,
+          top: -120,
+          left: 80,
           width: 1056,
           height: 630,
           display: "flex",
