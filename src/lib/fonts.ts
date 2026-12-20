@@ -1,4 +1,4 @@
-import { Caveat, Inter, Rubik } from "next/font/google";
+﻿import { Caveat, Inter, Rubik } from "next/font/google";
 
 /**
  * サイト共通のフォント。
