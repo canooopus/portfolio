@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useMenu } from "@/context/MenuContext";
 import { caveat } from "@/lib/fonts";
 
@@ -17,18 +17,12 @@ const markerStyle: React.CSSProperties = {
 
 export default function NotFound() {
   const { setIsReady, setShowFooter } = useMenu();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setIsReady(true);
     setShowFooter(false);
 
-    const timer = setTimeout(() => {
-      setMounted(true);
-    }, 100);
-
     return () => {
-      clearTimeout(timer);
       setShowFooter(true);
     };
   }, [setIsReady, setShowFooter]);
@@ -38,11 +32,7 @@ export default function NotFound() {
       className={`w-full min-h-[75vh] flex flex-col justify-center items-start selection:bg-blue-100 ${caveat.className}`}
     >
       <main className="max-w-2xl w-full mx-auto px-6 pt-20 pb-16 md:pt-32 flex flex-col items-start justify-center">
-        <div
-          className={`w-full transition-all duration-1000 ease-out ${
-            mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
+        <div className="w-full">
           {/* タイトル：<mark> で囲んでマーカーを適用 */}
           <h2 className="text-3xl md:text-4xl -rotate-1 origin-left text-neutral-800 mb-6">
             <mark style={markerStyle}>Page not found ...</mark>
