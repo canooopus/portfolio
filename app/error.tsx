@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMenu } from "@/context/MenuContext";
 import { caveat } from "@/lib/fonts";
 
@@ -22,6 +22,7 @@ export default function Error({
   reset: () => void;
 }) {
   const { setIsReady, setShowFooter } = useMenu();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // 必要に応じてコンソール等にエラーを出力
@@ -30,7 +31,12 @@ export default function Error({
     setIsReady(true);
     setShowFooter(false);
 
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 100);
+
     return () => {
+      clearTimeout(timer);
       setShowFooter(true);
     };
   }, [error, setIsReady, setShowFooter]);
@@ -41,7 +47,11 @@ export default function Error({
       className={`w-full min-h-[75vh] flex flex-col justify-center items-start selection:bg-blue-100 ${caveat.className}`}
     >
       <main className="max-w-2xl w-full mx-auto px-6 pt-20 pb-16 md:pt-32 flex flex-col items-start justify-center">
-        <div className="w-full">
+        <div
+          className={`w-full transition-all duration-1000 ease-out ${
+            mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}
+        >
           {/* タイトル */}
           <h2 className="text-3xl md:text-4xl -rotate-1 origin-left text-neutral-800 mb-6">
             <mark style={markerStyle}>Something went wrong ...</mark>
