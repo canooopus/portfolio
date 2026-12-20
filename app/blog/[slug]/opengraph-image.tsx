@@ -99,13 +99,11 @@ export default async function Image({
       >
         <div
           style={{
-            width: "100%",
             fontSize: 48,
             fontFamily: "'Roboto', 'Noto Sans JP', sans-serif",
             fontStyle: "italic",
             fontWeight: 300,
             color: "#000000",
-            textAlign: "center",
             lineHeight: 1.25,
             letterSpacing: "-0.01em",
             wordBreak: "break-word",
