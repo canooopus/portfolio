@@ -274,10 +274,10 @@ body:has([data-hide-footer]) footer {
     color: var(--color-neutral-900);
 
     /* ★上下の高さ（余白）を減らす */
-    padding: 0 0.4em;
+    padding: 0 0.25em;
 
     /* padding 分を相殺し、後続テキストの位置・折り返しを動かさない */
-    margin: 0 -0.4em;
+    margin: 0 -0.25em;
 
     /* 尖りを起こさず滑らかに揺らぐ非対称角丸 */
     border-radius: var(--marker-radius);
