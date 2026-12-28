@@ -4,10 +4,8 @@ date: "2026-11-05"
 tags: ["Dev"]
 ---
 
-This site uses Next.js with Static Site Generation (SSG). Everything—from article images to the homepage gallery—lives directly in the repository.  
-Initially, I relied on `next/image`. However, Vercel’s free tier imposes limits on image optimization requests. I didn't want to worry about quota limits while maintaining my portfolio, so I replaced it with a custom image optimization pipeline built with Sharp.
-
-In this post, I'll walk through why I decided to build it myself, how the pipeline is designed, and how I tackled an issue with `srcset` width descriptors along the way.
+This site uses Next.js with Static Site Generation (SSG). Article images and the homepage gallery both live directly in the repository.  
+Initially, I relied on `next/image`, but Vercel's free tier limits image optimization requests. I didn't want to worry about hitting a quota while maintaining my portfolio, so I replaced it with a custom pipeline built with Sharp.
 
 ## Why Drop next/image
 
@@ -17,12 +15,12 @@ For this site, the image workflow had several specific characteristics:
 
 - All images are local repository files; no external images are fetched.
 - Both articles and the gallery are fully determined at build time via SSG.
-- Display sizes have very little variation—basically just the content width and thumbnails.
+- Display sizes don't vary much—basically just the content width and thumbnails.
 
-In other words, on-demand conversion on every request is unnecessary. Generating WebP variants once at build time and serving them as plain static files is more than enough. I set `images.unoptimized: true` in `next.config.ts` and stopped relying on `next/image` runtime transformations.
+In other words, on-demand conversion on every request is unnecessary. Generating WebP variants once at build time and serving them as static files is enough. I set `images.unoptimized: true` in `next.config.ts` and stopped using `next/image` runtime transformations.
 
 > [!NOTE]
-> Maintaining an in-house pipeline means taking full responsibility for adding new image sizes or handling AVIF support down the road. Still, I prioritized low-latency static delivery without worrying about request quotas over out-of-the-box convenience.
+> Maintaining my own pipeline means I'm on the hook for adding new image sizes or AVIF support later. Still, I wanted static delivery without worrying about request quotas.
 
 ## Design
 
@@ -34,14 +32,14 @@ Each source image is converted into three WebP variants:
 | `medium` | 800px  |      82 | Article body (max 624px display width) |
 | `large`  | 1280px |      85 | High-DPR devices, full-screen display  |
 
-The design principles are straightforward:
+The pipeline follows four rules:
 
 - Never upscale beyond the original dimensions (`withoutEnlargement: true`)
 - WebP-only output
 - Store generated files in `public/images/optimized/`, mirroring the original directory structure
-- Authors reference original image paths; the rendering side automatically resolves the optimized URLs
+- Reference original image paths in content; the rendering side resolves the optimized URLs automatically
 
-For `thumb`, the quality is dialed back slightly, whereas `large` has its quality bumped up to prevent visible compression artifacts when viewed enlarged. I set `effort` to 4. Sharp supports values from 0 to 6; higher values yield better compression ratios at the cost of processing time, making 4 a practical sweet spot for build-time execution.
+For `thumb`, the quality is dialed back slightly, while `large` gets a higher quality setting to avoid compression artifacts when viewed enlarged. I set `effort` to 4 (Sharp accepts 0 to 6), which gives decent compression without slowing down builds.
 
 ```javascript
 const SIZES = [
@@ -98,7 +96,7 @@ for (const size of SIZES) {
 }
 ```
 
-Even when conversion is skipped, the script still reads the dimensions of the original image to construct the manifest described later.
+Even when conversion is skipped, the script still reads the original image dimensions to build the manifest.
 
 ### Asset Cleanup
 
@@ -151,7 +149,7 @@ fs.watch(BASE_IMAGE_DIR, { recursive: true }, (eventType, filename) => {
 });
 ```
 
-Ignoring events inside `optimized/` is crucial; otherwise, newly created WebP files will trigger watch events and cause an infinite loop.
+You have to ignore events inside `optimized/`, or newly created WebP files will trigger watch events in an infinite loop.
 
 ## The srcset Width Trap
 
@@ -159,11 +157,9 @@ This was where I spent the most time debugging.
 
 Initially, I hardcoded width descriptors in `srcset` as `480w / 800w / 1280w`. However, because `withoutEnlargement: true` is enabled, an image with an original width of only 700px produces both `medium` and `large` files at 700px. Claiming that this file is `1280w` introduces a discrepancy between the descriptor and the actual file dimensions.
 
-On high-DPR screens (like smartphones), the browser selects the optimal candidate by computing `displayed width × DPR`. If you tell the browser an image is 1280px wide when it is actually only 700px, the browser falsely assumes it has enough resolution and selects it. As a result, higher-density displays end up stretching a lower-resolution file, making images appear blurry.
+On high-DPR screens (like smartphones), the browser selects the optimal candidate by computing `displayed width × DPR`. If you tell the browser an image is 1280px wide when it is actually only 700px, the browser assumes it has enough resolution and selects it. As a result, higher-density displays stretch a lower-resolution file, making images look blurry.
 
-A width descriptor is meaningless unless it reflects the actual pixel width of the file.
-
-To solve this, I recorded the actual generated dimensions into a JSON manifest and used those exact values for the `srcset` descriptors:
+To solve this, I recorded the actual generated dimensions in a JSON manifest and used those exact values for the `srcset` descriptors:
 
 ```json
 {
@@ -177,7 +173,7 @@ To solve this, I recorded the actual generated dimensions into a JSON manifest a
 
 This manifest is generated automatically by `scripts/optimize-images.mjs` during the build, requiring no manual editing.
 
-Furthermore, the image component deduplicates variants that ended up with identical widths before generating `srcset`. In the scenario above, declaring both `medium` and `large` as `700w` serves no purpose.
+The image component also deduplicates variants that ended up with identical widths before generating `srcset`. In the scenario above, declaring both `medium` and `large` as `700w` serves no purpose.
 
 ```typescript
 const byWidth = new Map<number, string>();
@@ -201,7 +197,7 @@ In Markdown, authors simply write standard paths pointing to the source image:
 ![Gallery Albums](/images/blog/building_my_personal_website/gallery.png)
 ```
 
-During HTML transformation, a custom rehype plugin swaps these references for optimized WebP paths under `/images/optimized/...` and attaches `srcset`. Content writers never have to think about optimized paths.
+During HTML transformation, a custom rehype plugin swaps these references for optimized WebP paths under `/images/optimized/...` and attaches `srcset`.
 
 ```typescript
 function rehypeOptimizeImages() {
@@ -232,7 +228,7 @@ Comparing file sizes before and after shows that `medium` variants (used in arti
 | sample(1).jpg |     1,040.6KB | 73.4KB | 225.1KB |             ~93% |
 | sample(2).jpg |     4,862.2KB | 53.7KB | 151.7KB |             ~99% |
 
-Even when source photos are several megabytes, the actual payload downloaded in the article stays well under a few hundred kilobytes. Since conversion happens only once at build time, runtime delivery is just plain static file hosting—no request counters or quota worries.
+Even when source photos are several megabytes, the payload downloaded in the article stays well under a few hundred kilobytes. Because conversion happens at build time, runtime delivery is just static file hosting with no request counters to watch.
 
 The images embedded in this article are processed through this exact pipeline. Below are two sample images; what you see rendered in the browser are the auto-generated `medium` WebP files.
 
@@ -246,26 +242,18 @@ The images embedded in this article are processed through this exact pipeline. B
   <figcaption>sample(2).jpg: 7360×4912 / 4,862.2KB → medium 800px / 53.7KB (~99% reduction)</figcaption>
 </figure>
 
-Interestingly, `sample(2)` (a 36MP image) resulted in a smaller file than `sample(1)` due to differences in original compression and image details. Optimization ratios depend not only on resolution, but also heavily on the encoding characteristics of the source file.
+`sample(2)` (a 36MP image) actually ended up smaller than `sample(1)` due to differences in original compression and image detail. The compression ratio depends on the source file's encoding as much as its resolution.
 
 ## Trade-offs & Next Steps
 
-Going the custom route comes with trade-offs:
+Building this myself has a few downsides:
 
-- **Fixed at 3 sizes**: Lacks the flexibility of `next/image` to generate arbitrary widths on the fly.
-- **No AVIF support yet**: Sharp supports AVIF, so I may introduce it if the compression gains prove worthwhile.
-- **Build times scale with image count**: Incremental skips mitigate this for now, but a significantly larger library would require a more scalable architecture.
+- **Fixed at 3 sizes**: It can't generate arbitrary widths on the fly like `next/image`.
+- **No AVIF support yet**: Sharp supports AVIF, so I may add it if the size savings are worth it.
+- **Build times scale with image count**: Incremental skips help for now, though a much larger library would need a different setup.
 
-Future enhancements I’m considering include adding AVIF support, implementing content-hash cache busting in filenames, and generating low-quality image placeholders (LQIP).
+Next, I'm thinking about adding AVIF support, content-hash filenames for cache busting, and low-quality image placeholders (LQIP).
 
 ## Conclusion
 
-Outsourcing image optimization to a framework is easy, but it can feel restrictive when you want granular control over request budgets and conversion timing.
-
-This custom pipeline boils down to three core ideas:
-
-- Keep source images in organized directories; Markdown files only reference original paths.
-- Generate three WebP sizes along with an actual-dimension manifest at build time.
-- Let rendering components look up the manifest to construct accurate `srcset` attributes.
-
-The biggest win was eliminating ongoing hosting costs without adding overhead to the writing experience. Most importantly, capturing actual dimensions in the manifest resolved the subtle bug where smaller source images suffered from quality degradation on high-DPR screens.
+Building the pipeline myself took care of the Vercel quota issue without changing how I write Markdown. Recording actual widths in the manifest also fixed the blurry high-DPR scaling bug for smaller images.
