@@ -8,28 +8,27 @@ I recently got my hands on an Amazon Fire HD 10 (11th Gen, 2021 model).
 
 ![Amazon Fire HD 10 11th](https://monosukiblog.com/wp-content/uploads/2021/05/fire-hd10-2021-3.jpg)
 
-Instead of keeping it on Fire OS, I unlocked the bootloader and installed a near-stock Android custom ROM, LineageOS 24.0 (based on Android 17), along with the Google apps package MindTheGApps.
+I unlocked the bootloader and installed LineageOS 24.0 (based on Android 17) along with MindTheGApps instead of keeping it on Fire OS.
 
-When I actually went through the process, I stumbled much more on the Windows PC side—setting up drivers, dealing with PowerShell execution restrictions, and getting ADB / Fastboot recognition working—than on the tablet itself.  
-I've put together the exact steps that worked and how to fix the issues I ran into, hoping this helps anyone else stuck trying to get `fastboot` or `adb sideload` working on Windows.
+The tablet side went fine, but I spent most of my time fighting Windows: driver signing, PowerShell execution policies, and getting `fastboot` and `adb` to recognize the device. Here are the steps that worked for me and how I got past those Windows snags.
 
 > [!WARNING]
-> **Supported Devices, OS Version, and Battery Precautions**
+> **Before you start**
 >
-> - **Device-Specific:** This guide is strictly for the 11th Gen Fire HD 10 / Fire HD 10 Plus (2021 model / codename `trona`). It will not work on other generations or models.
-> - **Fire OS Version & OTA Updates:** The latest Fire OS 7.3.3.1 (`PS7331/4494`) patches the kernel vulnerability (GhostLock) used to gain temporary root[^ota]. Be careful not to connect to Wi-Fi during initial setup so an automatic OTA update doesn't get triggered.
-> - **Battery Level:** The tablet does not charge while in Fastboot mode or Recovery mode. Make sure to charge it to **at least 80%** before starting.
+> - This guide is only for the 11th Gen Fire HD 10 and Fire HD 10 Plus (2021 model, codename `trona`). It won't work on other generations or models.
+> - Fire OS 7.3.3.1 (`PS7331/4494`) patches the GhostLock kernel vulnerability used for temporary root[^ota]. Skip Wi-Fi during initial setup so it doesn't pull an automatic OTA update.
+> - The tablet doesn't charge in Fastboot or Recovery mode, so charge it to **at least 80%** first.
 
 > [!CAUTION]
-> **Strict Rules to Prevent Hard-Bricking**
+> **How to avoid hard-bricking**
 >
 > - Do NOT manually run `fastboot flash` on low-level partitions such as `LK`, `Preloader`, `TZ` (TrustZone), or `TEE`.
-> - Running **`fastboot oem relock`** while a custom ROM or custom recovery is installed **will cause a permanent hard brick**. Even if you want to revert to stock firmware (`.bin`), rename its extension to `.zip` and flash it via TWRP.
-> - Modifying the bootloader and installing custom ROMs is at your own risk. LineageOS 24.0 is a beta build (UNOFFICIAL), and `trona` devices are known to have hardware revision differences (such as touch screen issues)[^revision].
+> - Running **`fastboot oem relock`** while a custom ROM or custom recovery is installed **will permanently hard-brick the device**. If you ever want to go back to stock firmware (`.bin`), rename the file to `.zip` and flash it through TWRP.
+> - Bootloader unlocking and custom ROMs carry their own risk. LineageOS 24.0 is an unofficial beta build, and `trona` devices can have hardware revision quirks like touch screen issues[^revision].
 
 ## Overview
 
-The overall flow is as follows. On Windows, [4. Windows Fastboot Driver](#4-windows-fastboot-driver) is especially prone to snags.
+On Windows, [4. Windows Fastboot Driver](#4-windows-fastboot-driver) is where things usually get stuck.
 
 ```mermaid
 flowchart TD
@@ -43,7 +42,7 @@ flowchart TD
 
 ## 1. Prerequisites
 
-Everything is done in a standard Windows 10 / 11 (64-bit) environment. Make sure you have a USB Type-C cable capable of data transfer. If the connection is unstable, try a black USB 2.0 port on your PC or a USB-A to Type-C cable for better stability.
+I ran everything on Windows 10/11 (64-bit). Make sure your USB Type-C cable supports data transfer. If the connection drops, try a black USB 2.0 port or a USB-A to Type-C cable.
 
 ### Downloads
 
@@ -106,8 +105,8 @@ The tablet will reboot once, and the console will display `Attempt 1/15` as the 
 
 > [!CAUTION]
 > **Do NOT Touch the Tablet While the Exploit Is Running**  
-> During the process, the swipe lock screen will appear on the tablet—do NOT swipe it, press any buttons, or unplug the USB cable. Leave it completely untouched.  
-> Because GhostLock relies on kernel heap grooming, touching the device mid-process will likely cause a crash. It takes about 15 seconds on average to succeed, though due to instability it can take a few minutes or multiple retries (`Attempt 2/15`, etc.).
+> The swipe lock screen will appear during the process. Do NOT swipe it, press any buttons, or unplug the USB cable.  
+> GhostLock relies on kernel heap grooming, so touching the device mid-process will likely crash it. It usually finishes in about 15 seconds, though it can take a few minutes or multiple retries (`Attempt 2/15`, etc.).
 
 Wait until the PC console prompt changes to `trona:/ #`, which confirms you have obtained a temporary root shell (`uid=0`).
 
@@ -151,7 +150,7 @@ Press any key to continue . . .
 
 ## 3. Choosing a ROM
 
-Once TWRP is installed, there were three OS options available:
+Once TWRP is installed, you have three OS options:
 
 Fire OS + Magisk (Root)
 : Keeps the stock environment while allowing customization
@@ -162,7 +161,7 @@ LineageOS 18.1 (Android 11-based)
 LineageOS 24.0 (Android 17-based / UNOFFICIAL)
 : The latest custom ROM (this is what I chose)
 
-This time, I went with the latest LineageOS 24.0 and decided to flash MindTheGApps right before the first boot so that Google Play Store and other services work out of the box.
+I went with LineageOS 24.0 and flashed MindTheGApps right before the first boot so Google Play Store and Play Services work from the start.
 
 > [!NOTE]
 > **Why Flash GApps Immediately & Why Not Use TWRP**
@@ -172,7 +171,7 @@ This time, I went with the latest LineageOS 24.0 and decided to flash MindTheGAp
 
 ## 4. Windows Fastboot Driver
 
-From the TWRP menu, I selected **Reboot > Bootloader** (or ran `adb reboot bootloader`) to enter Fastboot mode, then ran `fastboot` from the `platform-tools` folder—and got stuck here:
+From the TWRP menu, I selected **Reboot > Bootloader** (or ran `adb reboot bootloader`) to enter Fastboot mode, then ran `fastboot` from `platform-tools` and got stuck here:
 
 ```text
 C:\Users\<username>\Downloads\platform-tools>fastboot devices
@@ -182,7 +181,7 @@ C:\Users\<username>\Downloads\platform-tools>fastboot flash recovery recovery.im
 
 Even though `adb` worked, `fastboot devices` returned nothing and stayed stuck on `< waiting for any device >`. This happens because Windows does not automatically assign a default driver to the USB device descriptors presented by the custom bootloader.
 
-I decided to use `winusb-fastboot` to install a signed WinUSB driver, and ran into four consecutive Windows-related roadblocks.
+I used `winusb-fastboot` to install a signed WinUSB driver and hit four Windows issues in a row:
 
 ### Common Issues
 
@@ -193,7 +192,7 @@ I decided to use `winusb-fastboot` to install a signed WinUSB driver, and ran in
 3. **Script execution blocked by `PSSecurityException`**  
    This was caused by the downloaded-file block attribute (`Zone.Identifier`) and PowerShell's execution policy restriction. You can bypass this using `Unblock-File` and relaxing the execution policy for the current process.
 4. **`makecat.exe` not found error**  
-   After creating a self-signed certificate (`CN=Local Fastboot WinUSB Signing`) with `.\make-signing-cert.ps1`, `.\build-and-install.ps1` stopped because `makecat.exe`—needed to sign the driver's `.cat` file—was not installed on my PC.
+   After creating a self-signed certificate (`CN=Local Fastboot WinUSB Signing`) with `.\make-signing-cert.ps1`, `.\build-and-install.ps1` stopped because `makecat.exe` (which signs the driver's `.cat` file) wasn't installed on my PC.
 
 #### Error Messages
 
@@ -215,7 +214,7 @@ I decided to use `winusb-fastboot` to install a signed WinUSB driver, and ran in
 
 > [!TIP]
 > **You Only Need the Signing Tools from the Windows SDK**  
-> Download and launch the official Microsoft Windows SDK installer. To save disk space, uncheck everything except **Windows SDK Signing Tools for Desktop Apps** and install only that component.
+> Download and run the Microsoft Windows SDK installer. To save disk space, uncheck everything except **Windows SDK Signing Tools for Desktop Apps**.
 
 ### Working Commands
 
@@ -254,7 +253,7 @@ cd "C:\Users\<username>\Downloads\platform-tools"
 .\fastboot.exe reboot recovery
 ```
 
-If the tablet reboots and loads the clean, purple/blue LineageOS Recovery UI, you're good to go.
+If the tablet boots into the purple/blue LineageOS Recovery UI, it worked.
 
 ## 6. Installing ROM & GApps
 
@@ -307,54 +306,51 @@ Once the ROM is flashed, install MindTheGApps immediately without rebooting.
 ```
 
 > [!NOTE]
-> Right after transfer starts, the tablet screen will warn `Signature verification failed. Install anyway?`. This is expected behavior for custom ROM GApps packages. Tap **Yes** on the screen to continue.
+> Right after transfer starts, the tablet will warn `Signature verification failed. Install anyway?`. This is normal for GApps packages. Tap **Yes** to continue.
 
 ### Reboot & Setup
 
 1. Once both sideloads finish and you're back on the main menu, select **Reboot system now**.
-2. The LineageOS boot animation will appear while first-boot initialization (encryption setup and DEX optimization) runs. The first boot takes about **2 to 5 minutes**, so wait patiently without turning off the device.
-3. Once the language selection, Wi-Fi setup, and Google Account login screens appear, your clean install is completely done!
+2. The LineageOS boot animation will appear while first-boot initialization (encryption setup and DEX optimization) runs. The first boot takes about **2 to 5 minutes**, so leave it alone and don't turn it off.
+3. Once the language selection, Wi-Fi setup, and Google Account login screens appear, you're done.
 
 ## Troubleshooting
-
-Here is a phase-by-phase summary of the errors I actually ran into and how to solve them.
 
 ### Temporary Root
 
 The swipe lock screen appeared during `Attempt 1/15`
-: This happens due to a reboot/render during the exploit. Do not touch the screen or unplug the USB cable—just wait until `trona:/ #` appears.
+: The exploit triggers a reboot/render while running. Don't touch the screen or unplug the USB cable; wait until `trona:/ #` appears.
 
 ### Driver & Fastboot
 
 `.\build-and-install.ps1` opens Notepad
-: Caused by calling a `.ps1` script directly from `cmd.exe`. Open Windows PowerShell as Administrator and run it there.
+: You ran a `.ps1` script from `cmd.exe`. Open Windows PowerShell as Administrator and run it there instead.
 
 `'Set-ExecutionPolicy' is not recognized...`
-: Caused by typing a PowerShell cmdlet inside `cmd.exe`. Switch to PowerShell (where the prompt starts with `PS C:\...>`) and run it again.
+: `Set-ExecutionPolicy` is a PowerShell cmdlet, not a `cmd.exe` command. Switch to PowerShell (where the prompt starts with `PS C:\...>`) and run it again.
 
 `PSSecurityException` (file is not digitally signed)
-: Caused by the downloaded-file block attribute and execution policy restrictions. Run `Get-ChildItem -File | Unblock-File` and `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force`.
+: Windows blocks downloaded scripts with `Zone.Identifier` and the default execution policy. Run `Get-ChildItem -File | Unblock-File` and `Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force`.
 
 `makecat.exe not found under 'Windows Kits\10\bin\*\x64'`
-: The catalog signing tool is not installed on your PC. Install **Windows SDK Signing Tools for Desktop Apps** from the Windows SDK installer.
+: The catalog signing tool isn't installed. Install **Windows SDK Signing Tools for Desktop Apps** from the Windows SDK installer.
 
 `fastboot devices` gives no response / `< waiting for any device >`
-: Default Windows drivers do not recognize the Fastboot device. Run `winusb-fastboot` from its dedicated folder to install a signed WinUSB driver.
+: Windows doesn't have a default driver for this Fastboot device. Run `winusb-fastboot` from its dedicated folder to install a signed WinUSB driver.
 
 ### ADB Sideload
 
 `adb: sideload connection failed: no devices/emulators found`
-: Either recovery isn't on the **Apply from ADB** screen, or it's a USB issue. Open **Apply update > Apply from ADB** and retry; if that fails, try a USB 2.0 port or another cable.
+: Recovery isn't on the **Apply from ADB** screen, or the USB connection is flaky. Open **Apply update > Apply from ADB** and retry; if that fails, try a USB 2.0 port or another cable.
 
 `adb: sideload connection failed: device unauthorized`
-: ADB authorization on the tablet is incomplete or the auth cache is out of sync. Approve the prompt on the tablet and run `adb kill-server` -> `adb start-server` on the PC.
+: ADB authorization hasn't been approved or the auth cache is stale. Accept the prompt on the tablet and run `adb kill-server` -> `adb start-server` on the PC.
 
 ## Final Thoughts
 
-More than flashing the ROM and GApps themselves, the part that took the longest was getting the Windows environment sorted out—PowerShell execution policies, signing tools (Windows SDK), and Fastboot / ADB driver recognition.  
-Once the environment is ready, everything from flashing LineageOS Recovery to running `adb sideload` goes smoothly step by step.
+Getting Windows set up took way longer than flashing the ROM itself. Once the drivers and signing tools were in place, flashing LineageOS Recovery and sideloading the ZIPs went without a hitch.
 
-This was my first time using a custom ROM, and it feels just as easy to use as standard Android. Aside from the default Camera and Files apps, the preinstalled apps are a bit bare-bones, so I recommend installing Google's official apps from the Play Store.
+This was my first time using a custom ROM, and it feels just like standard Android. Aside from the default Camera and Files apps, the preinstalled apps are pretty bare-bones, so I'd recommend grabbing Google's apps from the Play Store.
 
 <figure>
   <img src="/images/blog/installing_lineageos_on_fire_tablet/home.png" alt="Home screen" />
@@ -365,8 +361,6 @@ This was my first time using a custom ROM, and it feels just as easy to use as s
   <img src="/images/blog/installing_lineageos_on_fire_tablet/lock.png" alt="Lock screen" />
   <figcaption>Lock screen</figcaption>
 </figure>
-
-I hope this helps anyone looking to install a custom ROM on their Fire HD 10 (2021), especially if you're stuck on Fastboot or PowerShell issues on Windows!
 
 [^ota]: Some threads report success on 7.3.3.1 `PS7331.4463N`, but if you end up on a patched build, software-based unlocking will be blocked.
 
