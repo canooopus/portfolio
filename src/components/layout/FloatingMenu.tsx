@@ -304,7 +304,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.5"
+                  strokeWidth="2"
                   width="18"
                   height="18"
                 >
@@ -323,7 +323,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.5"
+                  strokeWidth="2"
                   width="18"
                   height="18"
                 >
@@ -342,7 +342,7 @@ export default function FloatingMenu() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.5"
+                  strokeWidth="2"
                   width="18"
                   height="18"
                 >
@@ -362,7 +362,7 @@ export default function FloatingMenu() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="2"
                     width="18"
                     height="18"
                   >
