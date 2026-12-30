@@ -7,6 +7,7 @@ import { Image } from "@/components/common/Image";
 import type { PhotographyItem } from "@/data/photography/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { getImageIntrinsicSize } from "@/lib/imageVariants";
 
 interface PhotographyModalProps {
   photo: PhotographyItem | null;
@@ -44,6 +45,8 @@ export function PhotographyModal({
   const cardRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const formattedDate = formatPhotoDate(photo?.date);
+  // 読み込み前に実寸比を予約し、画像ロード時の高さ変化で Close ボタンがズレるのを防ぐ
+  const intrinsic = photo ? getImageIntrinsicSize(photo.src) : undefined;
 
   // モーダルを開いたらカードにフォーカスし、閉じたら元の要素へ戻す
   useEffect(() => {
@@ -146,8 +149,8 @@ export function PhotographyModal({
                 <Image
                   src={photo.src}
                   alt={photo.title}
-                  width={1200}
-                  height={900}
+                  width={intrinsic?.width ?? 1200}
+                  height={intrinsic?.height ?? 900}
                   sizes="(max-width: 768px) 90vw, 576px"
                   className="mx-auto block max-h-[65vh] w-auto object-contain"
                   priority

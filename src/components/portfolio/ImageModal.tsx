@@ -8,6 +8,7 @@ import { GalleryItem } from "@/data/portfolio/types";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { getImageIntrinsicSize } from "@/lib/imageVariants";
 
 interface ImageModalProps {
   selectedItem: GalleryItem | null;
@@ -33,6 +34,11 @@ export function ImageModal({
       restoreFocus();
     };
   }, [restoreFocus]);
+
+  // 読み込み前に実寸比を予約し、画像ロード時の高さ変化で Close ボタンがズレるのを防ぐ
+  const intrinsic = selectedItem
+    ? getImageIntrinsicSize(selectedItem.src)
+    : undefined;
 
   const handleExitComplete = () => {
     unlockScroll();
@@ -71,8 +77,8 @@ export function ImageModal({
               <Image
                 src={selectedItem.src}
                 alt={selectedItem.description}
-                width={1200}
-                height={900}
+                width={intrinsic?.width ?? 1200}
+                height={intrinsic?.height ?? 900}
                 sizes="(max-width: 768px) 90vw, 576px"
                 className="max-h-[65vh] w-auto object-contain"
                 priority
