@@ -12,8 +12,6 @@ import { useDialogFocus } from "@/hooks/useDialogFocus";
 interface SelectedImage {
   src: string;
   alt: string;
-  width?: number;
-  height?: number;
 }
 
 export default function BlogImageModal() {
@@ -51,17 +49,9 @@ export default function BlogImageModal() {
 
         const altText = img.alt || img.getAttribute("title") || "";
 
-        // 元画像の縦横比をモーダルにも渡し、large 読み込み時のレイアウトシフトを防ぐ
-        const width =
-          Number(img.getAttribute("width")) || img.naturalWidth || undefined;
-        const height =
-          Number(img.getAttribute("height")) || img.naturalHeight || undefined;
-
         setSelectedImage({
           src: highResSrc,
           alt: altText,
-          width,
-          height,
         });
       }
     };
@@ -112,8 +102,6 @@ export default function BlogImageModal() {
             <Image
               src={selectedImage.src}
               alt={selectedImage.alt}
-              width={selectedImage.width}
-              height={selectedImage.height}
               priority
               className="max-h-[85vh] max-w-[90vw] md:max-w-4xl w-auto h-auto object-contain rounded-2xl border border-white/10 shadow-2xl"
             />
